@@ -219,14 +219,14 @@ function evidenceWeeks(value: string, periodIndex: number | null) {
 }
 
 type Bounds = [number, number, number, number];
-type EvidenceCell = { day: number; text: string; id: string; source: string; quality: number; bounds: Bounds };
+type EvidenceCell = { day: number; text: string; id: string; source: string; quality: number; bounds: Bounds; lineIds: number[] };
 function area(b: Bounds) {
   return Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1]);
 }
-function iou(a: Bounds, b: Bounds) {
+function overlapRatio(a: Bounds, b: Bounds) {
   const intersection: Bounds = [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
   const common = area(intersection);
-  return common / Math.max(1, area(a) + area(b) - common);
+  return common / Math.max(1, Math.min(area(a), area(b)));
 }
 function evidenceCells(ocr: OCR, layout: Layout | null): EvidenceCell[] {
   const out: EvidenceCell[] = [];
@@ -236,15 +236,15 @@ function evidenceCells(ocr: OCR, layout: Layout | null): EvidenceCell[] {
       const region = layout.regions.find((r) => r.day === block.day);
       if (!region?.reliable) continue;
       const value = block.lineIds.map((i) => ocr.lines[i]?.text ?? "").filter(Boolean).join("\n").trim();
-      if (value) out.push({ day: block.day, text: value, id: block.id, source: "layout", quality: block.quality, bounds: block.bounds });
+      if (value) out.push({ day: block.day, text: value, id: block.id, source: "layout", quality: block.quality, bounds: block.bounds, lineIds: block.lineIds });
     }
   }
   if (ocr.grid.status === "mapped") {
     for (const cell of ocr.grid.cells) {
       if (!cell.lineIds.length || !cell.text.trim()) continue;
       const bounds = cell.bounds as Bounds;
-      const duplicate = out.some((x) => x.day === cell.day && iou(x.bounds, bounds) >= 0.55);
-      if (!duplicate) out.push({ day: cell.day, text: cell.text, id: "G" + out.length, source: "ocr-grid", quality: 0.7, bounds });
+      const duplicate = out.some((x) => x.day === cell.day && overlapRatio(x.bounds, bounds) >= 0.65);
+      if (!duplicate) out.push({ day: cell.day, text: cell.text, id: "G" + out.length, source: "ocr-grid", quality: 0.7, bounds, lineIds: cell.lineIds });
     }
   }
   return out;
@@ -302,7 +302,7 @@ export function validateFieldEvidenceV2(base: CanonicalSchedule | null, ocr: OCR
         next.periodStart = newPeriods?.[0] ?? null;
         next.periodEnd = newPeriods?.[1] ?? null;
         changed = true;
-        changes.push({ recordId: course.id, field: "timeLabel", before: course.timeLabel, after: period, evidenceCell: cell.id, source: cell.source });
+        changes.push({ recordId: course.id, field: "timeLabel", before: course.timeLabel, after: period, evidenceCell: cell.id, source: cell.source, lineIds: cell.lineIds });
       } else if (oldPeriods && newPeriods && JSON.stringify(oldPeriods) !== JSON.stringify(newPeriods)) {
         conflicts.push({ recordId: course.id, field: "timeLabel", model: course.timeLabel, evidence: period, evidenceCell: cell.id });
       }
