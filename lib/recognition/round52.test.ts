@@ -99,6 +99,19 @@ describe("Round 5.2 lossless normalization", () => {
     expect(result.schedule).toBeNull();
     expect(result.unresolved[0].reason).toContain("weekday");
   });
+
+  it("reports conflicting day and source-day fields without moving the record", () => {
+    const result = normalizeLosslessV2(root([{
+      name: "课程丙",
+      day: 1,
+      sourceDayLabel: "星期二",
+      timeLabel: "第1-2节",
+      weeks: "1-8周",
+      rawText: null,
+    }]));
+    expect(result.schedule?.courses[0].day).toBe(1);
+    expect(result.conflicts.some((x) => (x as { field?: string }).field === "day")).toBe(true);
+  });
 });
 
 describe("Round 5.2 field evidence validation", () => {
@@ -137,5 +150,17 @@ describe("Round 5.2 field evidence validation", () => {
     const result = validateFieldEvidenceV2(base, ocrWithCell("课程甲/(1-2节)1-16周"), null);
     expect(result.changes).toHaveLength(0);
     expect(result.unmatched).toHaveLength(2);
+  });
+
+  it("does not attribute one physical cell's first period to multiple courses", () => {
+    const base = normalizeLosslessV2(root([
+      { name: "课程甲", day: 1, timeLabel: null, weeks: null, rawText: null },
+      { name: "课程乙", day: 1, timeLabel: null, weeks: null, rawText: null },
+    ])).schedule;
+    const evidence = ocrWithCell("课程甲/(1-2节)1-8周\\n课程乙/(3-4节)9-16周");
+    const result = validateFieldEvidenceV2(base, evidence, null);
+    expect(result.changes).toHaveLength(0);
+    expect(result.unmatched).toHaveLength(2);
+    expect(result.unmatched.every((x) => (x as { reason?: string }).reason?.includes("multiple course names"))).toBe(true);
   });
 });
