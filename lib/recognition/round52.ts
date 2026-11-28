@@ -77,9 +77,19 @@ export function normalizeLosslessV2(input: unknown) {
       return;
     }
 
+    if (typeof row.name === "string" && row.name.length > 100) conflicts.push({ index, field: "name", originalLength: row.name.length, reason: "canonical name limit is 100 characters; stored name is clipped and original remains in raw model output" });
+    if (typeof row.rawText === "string" && row.rawText.length > 300) conflicts.push({ index, field: "rawText", originalLength: row.rawText.length, reason: "canonical rawText limit is 300 characters; original remains in raw model output" });
+    if (typeof row.timeLabel === "string" && row.timeLabel.length > 80) conflicts.push({ index, field: "timeLabel", originalLength: row.timeLabel.length, reason: "canonical timeLabel limit is 80 characters; original remains in raw model output" });
+    if (typeof row.weeks === "string" && row.weeks.length > 120) conflicts.push({ index, field: "weeks", originalLength: row.weeks.length, reason: "canonical weeks limit is 120 characters; original remains in raw model output" });
+
     const rawText = text(row.rawText, 300);
     const parsed = excerpt(rawText);
-    const day = dayNumber(row.day) ?? dayNumber(row.sourceDayLabel);
+    const explicitDay = dayNumber(row.day);
+    const labelDay = dayNumber(row.sourceDayLabel);
+    if (explicitDay != null && labelDay != null && explicitDay !== labelDay) {
+      conflicts.push({ index, field: "day", structured: explicitDay, sourceDayLabel: labelDay, reason: "weekday fields conflict; structured day retained without automatic movement" });
+    }
+    const day = explicitDay ?? labelDay;
     if (day == null) {
       unresolved.push({ index, reason: "weekday is missing or ambiguous", rawText: rawText ?? undefined });
       return;
@@ -208,7 +218,16 @@ function evidenceWeeks(value: string, periodIndex: number | null) {
   return normalizeWeekEvidence(match[1].replace(/\s/g, ""), null);
 }
 
-type EvidenceCell = { day: number; text: string; id: string; source: string; quality: number };
+type Bounds = [number, number, number, number];
+type EvidenceCell = { day: number; text: string; id: string; source: string; quality: number; bounds: Bounds };
+function area(b: Bounds) {
+  return Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1]);
+}
+function iou(a: Bounds, b: Bounds) {
+  const intersection: Bounds = [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
+  const common = area(intersection);
+  return common / Math.max(1, area(a) + area(b) - common);
+}
 function evidenceCells(ocr: OCR, layout: Layout | null): EvidenceCell[] {
   const out: EvidenceCell[] = [];
   if (layout) {
@@ -217,19 +236,21 @@ function evidenceCells(ocr: OCR, layout: Layout | null): EvidenceCell[] {
       const region = layout.regions.find((r) => r.day === block.day);
       if (!region?.reliable) continue;
       const value = block.lineIds.map((i) => ocr.lines[i]?.text ?? "").filter(Boolean).join("\n").trim();
-      if (value) out.push({ day: block.day, text: value, id: block.id, source: "layout", quality: block.quality });
+      if (value) out.push({ day: block.day, text: value, id: block.id, source: "layout", quality: block.quality, bounds: block.bounds });
     }
   }
-  if (!out.length && ocr.grid.status === "mapped") {
+  if (ocr.grid.status === "mapped") {
     for (const cell of ocr.grid.cells) {
       if (!cell.lineIds.length || !cell.text.trim()) continue;
-      out.push({ day: cell.day, text: cell.text, id: "G" + out.length, source: "ocr-grid", quality: 0.7 });
+      const bounds = cell.bounds as Bounds;
+      const duplicate = out.some((x) => x.day === cell.day && iou(x.bounds, bounds) >= 0.55);
+      if (!duplicate) out.push({ day: cell.day, text: cell.text, id: "G" + out.length, source: "ocr-grid", quality: 0.7, bounds });
     }
   }
   return out;
 }
 
-/** B2: only fill missing week/period fields from a unique same-day OCR cell. */
+/** B2: fill only missing week/period fields from a unique same-day OCR cell. */
 export function validateFieldEvidenceV2(base: CanonicalSchedule | null, ocr: OCR | null, layout: Layout | null) {
   const changes: unknown[] = [];
   const conflicts: unknown[] = [];
@@ -255,6 +276,16 @@ export function validateFieldEvidenceV2(base: CanonicalSchedule | null, ocr: OCR
     }
 
     const cell = matches[0];
+    const otherNames = new Set(
+      base.courses
+        .filter((x) => x.day === course.day && compact(cell.text).includes(compact(x.name)))
+        .map((x) => compact(x.name)),
+    );
+    if (otherNames.size > 1) {
+      unmatched.push({ recordId: course.id, reason: "multiple course names share one evidence cell; field association withheld", evidenceCell: cell.id });
+      return course;
+    }
+
     const normalizedCellText = cell.text.normalize("NFKC");
     const periodMatch = normalizedCellText.match(/(?:第)?[一二三四五六七八九十\d]{1,2}(?:\s*[-–—~～至]\s*(?:第)?[一二三四五六七八九十\d]{1,2})?节/u);
     const period = evidencePeriod(cell.text);
@@ -290,11 +321,6 @@ export function validateFieldEvidenceV2(base: CanonicalSchedule | null, ocr: OCR
       }
     }
 
-    if (!course.rawText && cell.text) {
-      next.rawText = cell.text.slice(0, 300);
-      changed = true;
-      changes.push({ recordId: course.id, field: "rawText", before: null, after: next.rawText, evidenceCell: cell.id, source: cell.source });
-    }
     return changed ? next : course;
   });
 
