@@ -15,7 +15,6 @@ export default function RoastApp({accessCodeRequired}:{accessCodeRequired:boolea
   const [preparing,setPreparing] = useState(false);
   const [error,setError] = useState("");
   const [report,setReport] = useState<Report|null>(null);
-  const [demo,setDemo] = useState(false);
   const [code,setCode] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const request = useRef<AbortController|null>(null);
@@ -40,7 +39,7 @@ export default function RoastApp({accessCodeRequired}:{accessCodeRequired:boolea
   }
   async function analyze() {
     if (!file || busy || preparing) return;
-    setBusy(true);setError("");setDemo(false);
+    setBusy(true);setError("");
     const controller=new AbortController();request.current=controller;
     try {
       const body=new FormData();body.append("image",file);
@@ -81,7 +80,7 @@ export default function RoastApp({accessCodeRequired}:{accessCodeRequired:boolea
       if (request.current===controller) {request.current=null;setBusy(false);}
     }
   }
-  function reset() {setReport(null);setDemo(false);setFile(null);setError("");setProgress("正在识别课程，请保持页面打开。");window.scrollTo({top:0,behavior:"smooth"});}
+  function reset() {setReport(null);setFile(null);setError("");setProgress("正在识别课程，请保持页面打开。");window.scrollTo({top:0,behavior:"smooth"});}
   return (
     <div className={report ? "site site-report" : "site"}>
       <header className="nav shell">
@@ -89,7 +88,7 @@ export default function RoastApp({accessCodeRequired}:{accessCodeRequired:boolea
         <a className="github" href="https://github.com/hexwarrior6/schedule-roast-master" target="_blank" rel="noreferrer" aria-label="GitHub 仓库"><Github size={20}/><span>GitHub</span></a>
       </header>
       <main className="shell">
-        {report ? <AnalysisReport report={report} demo={demo} onReset={reset}/> : <>
+        {report ? <AnalysisReport report={report} onReset={reset}/> : <>
           <section className="hero">
             <div className="hero-copy">
               <div className="eyebrow"><span className="dot"/> AI 课表锐评 / VOL. 01</div>
@@ -120,7 +119,7 @@ export default function RoastApp({accessCodeRequired}:{accessCodeRequired:boolea
             {error&&<div role="alert" className="error"><CircleAlert size={18}/><span>{error}</span></div>}
             {busy&&<div role="status" className="progress-message"><LoaderCircle className="spin" size={17}/> {progress}</div>}
             <div className="upload-actions">
-              {busy?<button className="secondary-button" onClick={()=>request.current?.abort()}>取消分析</button>:<button className="secondary-button" disabled={preparing} onClick={()=>{setDemo(true);setReport(demoReport);window.scrollTo({top:0,behavior:"smooth"});}}>看看示例报告 <ArrowRight size={16}/></button>}
+              {busy?<button className="secondary-button" onClick={()=>request.current?.abort()}>取消分析</button>:<button className="secondary-button" disabled={preparing} onClick={()=>{setReport(demoReport);window.scrollTo({top:0,behavior:"smooth"});}}>看看示例报告 <ArrowRight size={16}/></button>}
               <button className="primary-button" disabled={!file||busy||preparing||(accessCodeRequired&&!code)} onClick={analyze}>{busy?<LoaderCircle className="spin" size={19}/>:<Sparkles size={19}/>} {busy?"正在锐评…":"开始毒舌评价"} {!busy&&<ArrowRight size={18}/>}</button>
             </div>
             <p className="privacy"><LockKeyhole size={14}/> 图片会发送至 AI 服务进行识别，本站不持久化保存。请先遮挡姓名、学号等个人信息。</p>
