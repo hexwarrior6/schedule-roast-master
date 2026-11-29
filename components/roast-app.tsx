@@ -57,6 +57,7 @@ export default function RoastApp({accessCodeRequired}:{accessCodeRequired:boolea
             lines:ocrResult.lines,grid:ocrResult.grid
           };
           body.append("ocr",JSON.stringify(ocrPayload));
+          if(ocrResult.layout)body.append("layout",JSON.stringify(ocrResult.layout));
           if(ocrResult.topology)body.append("topology",JSON.stringify(ocrResult.topology));
           if(ocrResult.layoutError)body.append("ocrWarning","OCR 表格结构分析不完整，视觉模型将结合可用文字和原图识别。");
         }else{
