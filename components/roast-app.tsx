@@ -11,7 +11,7 @@ export default function RoastApp({accessCodeRequired}:{accessCodeRequired:boolea
   const [preview,setPreview] = useState("");
   const [dragging,setDragging] = useState(false);
   const [busy,setBusy] = useState(false);
-  const [progress,setProgress] = useState("正在识别课程，请保持页面打开。");
+  const [progress,setProgress] = useState("正在翻阅课表，寻找本学期的槽点…");
   const [preparing,setPreparing] = useState(false);
   const [error,setError] = useState("");
   const [report,setReport] = useState<Report|null>(null);
@@ -44,7 +44,7 @@ export default function RoastApp({accessCodeRequired}:{accessCodeRequired:boolea
     const controller=new AbortController();request.current=controller;
     try {
       const body=new FormData();body.append("image",file);
-      setProgress("正在提取文字与表格结构…");
+      setProgress("正在翻找课表里的早八和连堂罪证…");
       try {
         const ocrResponse=await fetch("/api/ocr.py?layout=1&resilient=1&topology=geometry",{
           method:"POST",body:file,headers:code?{"x-analysis-code":code}:{},signal:controller.signal
@@ -68,7 +68,7 @@ export default function RoastApp({accessCodeRequired}:{accessCodeRequired:boolea
         if(controller.signal.aborted)throw e;
         body.append("ocrWarning","OCR 预处理暂不可用，已回退到视觉模型识别。");
       }
-      setProgress("正在结合 OCR、表格结构与视觉模型识别课程…");
+      setProgress("正在把课表交给 AI，准备开麦锐评…");
       const response=await fetch("/api/analyze",{method:"POST",body,headers:code?{"x-analysis-code":code}:{},signal:controller.signal});
       const result=await response.json().catch(()=>null);
       if (!response.ok) throw new Error(result?.error || "分析失败，请稍后重试。");
@@ -92,9 +92,9 @@ export default function RoastApp({accessCodeRequired}:{accessCodeRequired:boolea
         {report ? <AnalysisReport report={report} demo={demo} onReset={reset}/> : <>
           <section className="hero">
             <div className="hero-copy">
-              <div className="eyebrow"><span className="dot"/> AI 学期生存诊断 / VOL. 01</div>
-              <h1>你的课表，<br/>真的<span>能活吗？</span></h1>
-              <p>早八、连堂、单双周……让 AI 看一眼你的课表，给这学期来一份有数据、有梗的生存报告。</p>
+              <div className="eyebrow"><span className="dot"/> AI 课表锐评 / VOL. 01</div>
+              <h1>这张课表，<br/>你确定<span>能活？</span></h1>
+              <p>把课表交给 AI，看看它会怎么评价你的大学生活。早八、连堂、单双周，专挑痛点开火。</p>
               <div className="hero-meta"><span><Check size={15}/> 无需注册</span><span><Check size={15}/> 一张截图就够</span></div>
             </div>
             <div className="hero-art" aria-hidden="true">
@@ -110,7 +110,7 @@ export default function RoastApp({accessCodeRequired}:{accessCodeRequired:boolea
             </div>
           </section>
           <section className="upload-panel" aria-labelledby="upload-title">
-            <div className="panel-heading"><div><div className="section-kicker">01 / UPLOAD</div><h2 id="upload-title">上传你的课表</h2><p>教务系统截图、课程表 App 截图都可以。</p></div><span className="panel-number">01</span></div>
+            <div className="panel-heading"><div><div className="section-kicker">01 / UPLOAD</div><h2 id="upload-title">交出你的课表</h2><p>教务系统截图、课程表 App 截图都可以，越真实越好吐槽。</p></div><span className="panel-number">01</span></div>
             <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" tabIndex={-1} aria-label="选择课表图片" onChange={e=>{void select(e.target.files?.[0]);e.currentTarget.value="";}} disabled={busy||preparing}/>
             <div className={"dropzone"+(dragging?" dragging":"")+(file?" has-file":"")} onDragOver={e=>{e.preventDefault();if(!busy&&!preparing)setDragging(true);}} onDragLeave={()=>setDragging(false)} onDrop={e=>{e.preventDefault();setDragging(false);if(e.dataTransfer.files.length>1){setError("每次只能上传一张图片。");return;}void select(e.dataTransfer.files[0]);}}>
               {file ? <div className="preview-row">{preview&&<img src={preview} alt="已选择的课表图片" className="preview"/>}<div className="file-details"><div className="file-label"><ImageIcon size={16}/> 图片已就绪</div><strong>{file.name}</strong><small>{(file.size/1024/1024).toFixed(2)} MB</small><button className="text-button" disabled={busy||preparing} onClick={()=>input.current?.click()}>更换图片</button></div><button className="icon-button remove" aria-label="移除图片" disabled={busy||preparing} onClick={()=>{setFile(null);setError("");}}><X size={19}/></button></div>
