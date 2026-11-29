@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import {
-  AlarmClock, ArrowLeft, Battery, Brain, CalendarDays, Clock3, Coffee,
+  AlarmClock, ArrowLeft, Battery, Brain, CalendarDays, Coffee,
   Download, Flame, Gauge, Layers, Sparkles, Timer, Zap, ShieldAlert,
   HeartPulse, type LucideIcon,
 } from "lucide-react";
@@ -13,19 +13,20 @@ import { buildWeeklyHeatmap } from "@/lib/weekly-heatmap";
 import type { Extraction, Report } from "@/lib/schema";
 
 const weekdays = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+const cardTones = ["red", "purple", "violet", "amber"] as const;
 
 const reviewMeta: Record<
   Report["reviews"][number]["key"],
-  { icon: LucideIcon; kicker: string; tone: string }
+  { icon: LucideIcon; kicker: string }
 > = {
-  weeks: { icon: Layers, kicker: "WEEKLY CHAOS", tone: "violet" },
-  early: { icon: AlarmClock, kicker: "WAKE-UP CALL", tone: "orange" },
-  distribution: { icon: CalendarDays, kicker: "DAILY PRESSURE", tone: "blue" },
-  endurance: { icon: Battery, kicker: "ENDURANCE TEST", tone: "red" },
-  memory: { icon: Brain, kicker: "BRAIN STORAGE", tone: "purple" },
-  workload: { icon: Gauge, kicker: "WORKLOAD LOOP", tone: "amber" },
-  social: { icon: Coffee, kicker: "WEEKEND RAID", tone: "green" },
-  happiness: { icon: HeartPulse, kicker: "SURVIVAL METER", tone: "pink" },
+  weeks: { icon: Layers, kicker: "WEEKLY CHAOS" },
+  early: { icon: AlarmClock, kicker: "WAKE-UP CALL" },
+  distribution: { icon: CalendarDays, kicker: "DAILY PRESSURE" },
+  endurance: { icon: Battery, kicker: "ENDURANCE TEST" },
+  memory: { icon: Brain, kicker: "BRAIN STORAGE" },
+  workload: { icon: Gauge, kicker: "WORKLOAD LOOP" },
+  social: { icon: Coffee, kicker: "WEEKEND RAID" },
+  happiness: { icon: HeartPulse, kicker: "SURVIVAL METER" },
 };
 
 function courseTone(name: string) {
@@ -43,11 +44,9 @@ function severity(score: number) {
 
 export default function AnalysisReport({
   report,
-  demo,
   onReset,
 }: {
   report: Report;
-  demo: boolean;
   onReset: () => void;
 }) {
   const poster = useRef<HTMLDivElement>(null);
@@ -88,6 +87,10 @@ export default function AnalysisReport({
   const highlights = [...report.reviews]
     .sort((a, b) => (a.score ?? 50) - (b.score ?? 50))
     .slice(0, 4);
+  const mapFootnote = heatmap.unplaced.length
+    ? "点位按可见课表安排展示；单周、双周课程会在同一坐标叠加，不代表同一周同时上课。另有 " +
+      heatmap.unplaced.length + " 项课程缺少可定位时间，未计入地图。"
+    : "点位按可见课表安排展示；单周、双周课程会在同一坐标叠加，不代表同一周同时上课。";
 
   async function save() {
     if (!poster.current) return;
@@ -97,7 +100,7 @@ export default function AnalysisReport({
       await document.fonts.ready;
       const url = await toPng(poster.current, {
         pixelRatio: 2,
-        backgroundColor: "#f1f0fa",
+        backgroundColor: "#fff",
         cacheBust: true,
       });
       const link = document.createElement("a");
@@ -129,7 +132,6 @@ export default function AnalysisReport({
           <div className="roast-cover-glow roast-cover-glow-b" />
           <div className="roast-cover-top">
             <span><Flame size={15} /> SCHEDULE ROAST MASTER</span>
-            {demo && <b>示例报告 · 虚构课表</b>}
           </div>
 
           <div className="roast-cover-main">
@@ -192,90 +194,62 @@ export default function AnalysisReport({
             <span className="roast-map-stamp"><Zap size={14} /> LIVE SCHEDULE</span>
           </div>
 
-          {heatmap.mode === "empty" ? (
-            <div className="roast-map-empty">
-              <CalendarDays size={25} />
-              <strong>课程信号还没有落点</strong>
-              <span>先看看下面的课程名单，地图暂时留白。</span>
-            </div>
-          ) : (
-            <>
-              <div className="roast-map-legend">
-                <span><i className="legend-dot" /> 课程点位</span>
-                <span><i className="legend-heat" /> 同时段热度</span>
-                <span>{heatmap.mode === "period" ? "纵轴：节次" : "纵轴：钟表时间"}</span>
+          <div className="roast-map-legend">
+            <span><i className="legend-dot" /> 课程点位</span>
+            <span><i className="legend-heat" /> 同时段热度</span>
+            <span>{heatmap.mode === "time" ? "纵轴：钟表时间" : "纵轴：节次"}</span>
+          </div>
+          <div className="roast-map-grid" role="img" aria-label="一周课程热力分布图">
+            <div className="roast-map-corner" />
+            {weekdays.map((day, index) => (
+              <div className="roast-map-day" key={day}>
+                <span>{day}</span>
+                <small>{String(index + 1).padStart(2, "0")}</small>
               </div>
-              <div className="roast-map-grid" role="img" aria-label="一周课程热力分布图">
-                <div className="roast-map-corner">{heatmap.mode === "period" ? "节次" : "时间"}</div>
-                {weekdays.map((day, index) => (
-                  <div className="roast-map-day" key={day}>
-                    <span>{day}</span>
-                    <small>{String(index + 1).padStart(2, "0")}</small>
-                  </div>
-                ))}
-                {heatmap.rows.map(row => (
-                  <div className="roast-map-row" key={row.key}>
-                    <span className="roast-map-row-label">{row.label}</span>
-                    {weekdays.map((day, index) => {
-                      const cell = cells.get((index + 1) + ":" + row.key);
-                      const heat = Math.min(4, cell?.peakConcurrent ?? 0);
-                      const names = cell?.courses.map(course => course.name).join("、") ?? "";
-                      const title = names
-                        ? day + " " + row.label + "：" + names + "；最多同时 " + (cell?.peakConcurrent ?? 0) + " 门"
-                        : day + " " + row.label + "：暂无课程";
-                      return (
-                        <div
-                          className={"roast-map-cell heat-" + heat}
-                          key={day}
-                          title={title}
-                          aria-label={title}
-                        >
-                          <span className="roast-map-points">
-                            {cell?.courses.slice(0, 4).map(course => (
-                              <i
-                                key={course.id}
-                                className={"roast-map-point point-" + courseTone(course.name)}
-                              />
-                            ))}
-                            {(cell?.courses.length ?? 0) > 4 && (
-                              <small>+{(cell?.courses.length ?? 0) - 4}</small>
-                            )}
-                          </span>
-                          {heat > 0 && <b>{heat}</b>}
-                        </div>
-                      );
-                    })}
-                  </div>
-                ))}
+            ))}
+            {heatmap.rows.map(row => (
+              <div className="roast-map-row" key={row.key}>
+                <span className="roast-map-row-label">
+                  {heatmap.mode === "time" ? row.label.slice(0, 2) : row.label}
+                </span>
+                {weekdays.map((day, index) => {
+                  const cell = cells.get((index + 1) + ":" + row.key);
+                  const heat = Math.min(4, cell?.peakConcurrent ?? 0);
+                  const names = cell?.courses.map(course => course.name).join("、") ?? "";
+                  const title = names
+                    ? day + " " + row.label + "：" + names + "；最多同时 " + (cell?.peakConcurrent ?? 0) + " 门"
+                    : day + " " + row.label + "：暂无课程";
+                  return (
+                    <div
+                      className={"roast-map-cell heat-" + heat}
+                      key={day}
+                      title={title}
+                      aria-label={title}
+                    >
+                      <span className="roast-map-points">
+                        {cell?.courses.slice(0, 4).map(course => (
+                          <i
+                            key={course.id}
+                            className={"roast-map-point point-" + courseTone(course.name)}
+                          />
+                        ))}
+                        {(cell?.courses.length ?? 0) > 4 && (
+                          <small>+{(cell?.courses.length ?? 0) - 4}</small>
+                        )}
+                      </span>
+                      {heat > 0 && <b>{heat}</b>}
+                    </div>
+                  );
+                })}
               </div>
-              <div className="roast-map-scale">
-                <span>空档</span>
-                {[0, 1, 2, 3, 4].map(level => <i className={"heat-" + level} key={level} />)}
-                <span>火力全开</span>
-              </div>
-            </>
-          )}
-
-          {heatmap.unplaced.length > 0 && (
-            <div className="roast-unplaced">
-              <div className="roast-unplaced-heading">
-                <Clock3 size={16} />
-                <strong>漂浮课程</strong>
-                <span>{heatmap.unplaced.length} 项</span>
-              </div>
-              <div className="roast-unplaced-list">
-                {heatmap.unplaced.slice(0, 8).map(course => (
-                  <span key={course.id}>
-                    <i className={"roast-map-point point-" + courseTone(course.name)} />
-                    <b>{course.name}</b>
-                    <small>{weekdays[course.day - 1]} · {course.timeLabel || (course.start && course.end ? course.start + "–" + course.end : "待定位")}</small>
-                  </span>
-                ))}
-                {heatmap.unplaced.length > 8 && <small>还有 {heatmap.unplaced.length - 8} 项安排在场外待命</small>}
-              </div>
-            </div>
-          )}
-          <p className="roast-map-footnote">点位按可见课表安排展示；单周、双周课程会在同一坐标叠加，不代表同一周同时上课。</p>
+            ))}
+          </div>
+          <div className="roast-map-scale">
+            <span>空档</span>
+            {[0, 1, 2, 3, 4].map(level => <i className={"heat-" + level} key={level} />)}
+            <span>火力全开</span>
+          </div>
+          <p className="roast-map-footnote">{mapFootnote}</p>
         </section>
 
         <section className="roast-load-section">
@@ -323,7 +297,6 @@ export default function AnalysisReport({
               const meta = reviewMeta[review.key];
               const Icon = meta.icon;
               const value = review.score ?? 50;
-              const label = meta.kicker;
               const title = review.key === "weeks" ? "单双周迷宫" :
                 review.key === "early" ? "闹钟友好度" :
                 review.key === "distribution" ? "一周排布美学" :
@@ -332,13 +305,13 @@ export default function AnalysisReport({
                 review.key === "workload" ? "学期节奏" :
                 review.key === "social" ? "周末自由度" : "本学期生存指数";
               return (
-                <article className={"roast-note-v3 tone-" + meta.tone} key={review.key}>
+                <article className={"roast-note-v3 tone-" + cardTones[index]} key={review.key}>
                   <div className="roast-note-v3-top">
                     <span className="roast-note-icon"><Icon size={20} /></span>
                     <span className="roast-note-number">CASE / {String(index + 1).padStart(2, "0")}</span>
                     <b>{severity(value)}</b>
                   </div>
-                  <div className="roast-note-kicker">{label}</div>
+                  <div className="roast-note-kicker">{meta.kicker}</div>
                   <h3>{title}</h3>
                   <p>{review.comment}</p>
                   <div className="roast-note-score">
