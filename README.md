@@ -22,7 +22,7 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-访问 http://localhost:3000。即使没有 API 配置，也可以体验示例报告。
+访问 http://localhost:3000。即使没有 API 配置，也可以体验示例报告。`pnpm dev` 仅启动 Next.js；要在本地运行 Python OCR 函数，请使用 Vercel 本地开发环境并安装 `pyproject.toml` 中的 Python 依赖。
 
 在 .env.local 中配置：
 
