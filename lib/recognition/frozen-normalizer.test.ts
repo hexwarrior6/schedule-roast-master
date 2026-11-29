@@ -22,6 +22,48 @@ function root(courses: unknown[]) {
 }
 
 describe("frozen lossless normalizer", () => {
+  it("preserves an explicit period written as plain source text", () => {
+    const result = normalizeFrozenSchedule(root([{
+      name: "高等数学",
+      day: 1,
+      timeLabel: "第1节",
+      weeks: "1-16周",
+      rawText: "高等数学 第1节",
+    }]), {
+      route: "structured",
+      cells: [{ id: "G1", day: 1, periods: [1, 2], text: "高等数学", spanConflict: false }],
+    });
+    expect(result.schedule?.courses[0].timeLabel).toBe("第1节");
+    expect(result.repairs).toHaveLength(0);
+  });
+
+  it("counts already-complete and explicit-period records as cell owners", () => {
+    const result = normalizeFrozenSchedule(root([
+      {
+        name: "高等数学",
+        day: 1,
+        timeLabel: "第1节",
+        weeks: "1-8周",
+        rawText: "高等数学",
+      },
+      {
+        name: "高等数学",
+        day: 1,
+        timeLabel: "第1-2节",
+        weeks: "9-16周",
+        rawText: "高等数学 第1-2节",
+      },
+    ]), {
+      route: "structured",
+      cells: [{ id: "G1", day: 1, periods: [1, 2], text: "高等数学", spanConflict: false }],
+    });
+
+    expect(result.schedule?.courses).toHaveLength(2);
+    expect(result.schedule?.courses[0].timeLabel).toBe("第1节");
+    expect(result.schedule?.courses[1].timeLabel).toBe("第1-2节");
+    expect(result.repairs).toHaveLength(0);
+  });
+
   it("uses a unique verified merged cell to restore the full period span", () => {
     const result = normalizeFrozenSchedule(root([{
       name: "妇产科学",
