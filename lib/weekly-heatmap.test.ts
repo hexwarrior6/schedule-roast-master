@@ -61,6 +61,28 @@ describe("weekly heatmap", () => {
     expect(model.cells.find(cell => cell.day === 2 && cell.rowKey === "time-600")?.courseCount).toBe(1);
   });
 
+
+  it("calculates true clock-time overlap within an hourly heat bucket", () => {
+    const sequential = buildWeeklyHeatmap(schedule([
+      course("a", "第一门", 1, null, null, [1], "09:00", "09:20"),
+      course("b", "第二门", 1, null, null, [1], "09:30", "09:50"),
+    ]));
+    const overlapping = buildWeeklyHeatmap(schedule([
+      course("a", "第一门", 1, null, null, [1], "09:00", "09:40"),
+      course("b", "第二门", 1, null, null, [1], "09:30", "09:50"),
+    ]));
+    const touching = buildWeeklyHeatmap(schedule([
+      course("a", "第一门", 1, null, null, [1], "09:00", "09:30"),
+      course("b", "第二门", 1, null, null, [1], "09:30", "10:00"),
+    ]));
+    const cell = (model: typeof sequential) =>
+      model.cells.find(item => item.day === 1 && item.rowKey === "time-540");
+    expect(cell(sequential)?.courseCount).toBe(2);
+    expect(cell(sequential)?.peakConcurrent).toBe(1);
+    expect(cell(overlapping)?.peakConcurrent).toBe(2);
+    expect(cell(touching)?.peakConcurrent).toBe(1);
+  });
+
   it("lists courses without a usable position separately instead of inventing one", () => {
     const model = buildWeeklyHeatmap(schedule([
       course("a", "有节次", 1, 1, 2, [1, 2]),
