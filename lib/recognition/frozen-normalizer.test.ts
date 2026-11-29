@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import { normalizeFrozenSchedule } from "./frozen-normalizer";
+
+function root(courses: unknown[]) {
+  return {
+    status: "ok",
+    kind: "personal",
+    termWeeks: 16,
+    confidence: "medium",
+    warnings: [],
+    unscheduled: [],
+    coverage: Array.from({ length: 7 }, (_, index) => ({
+      day: index + 1,
+      visibility: "uncertain",
+      count: courses.filter(value =>
+        value !== null && typeof value === "object" &&
+        (value as { day?: unknown }).day === index + 1
+      ).length,
+    })),
+    courses,
+  };
+}
+
+describe("frozen lossless normalizer", () => {
+  it("withholds parity conflicts rather than treating them as all weeks", () => {
+    const result = normalizeFrozenSchedule(root([{
+      name: "概率论",
+      day: 1,
+      timeLabel: "第1-2节",
+      weeks: "1-16周",
+      rawText: "概率论/(第1-2节)1-16周(单周)/教学楼A101/张老师",
+    }]));
+    expect(result.schedule?.courses[0].weeks).toBeNull();
+    expect(result.schedule?.courses[0].weekNumbers).toBeNull();
+    expect(result.conflicts.some(value => (value as { field?: string }).field === "weeks")).toBe(true);
+  });
+
+  it("keeps a correctly represented odd-week expression", () => {
+    const result = normalizeFrozenSchedule(root([{
+      name: "概率论",
+      day: 1,
+      timeLabel: "第1-2节",
+      weeks: "1-16周(单周)",
+      rawText: "概率论/(第1-2节)1-16周(单周)/教学楼A101/张老师",
+    }]));
+    expect(result.schedule?.courses[0].weekNumbers).toEqual([1, 3, 5, 7, 9, 11, 13, 15]);
+    expect(result.schedule?.courses[0].rawText).toBe("概率论/(第1-2节)1-16周(单周)");
+    expect(result.schedule?.courses[0].rawText).not.toContain("张老师");
+    expect(result.conflicts).toHaveLength(0);
+  });
+
+  it("does not convert a negative week marker into a normal week range", () => {
+    const result = normalizeFrozenSchedule(root([{
+      name: "课程甲",
+      day: 2,
+      timeLabel: "第3-4节",
+      weeks: "1-15周",
+      rawText: "课程甲/(第3-4节)1-15周不上/教学楼B203/王老师",
+    }]));
+    expect(result.schedule?.courses[0].weeks).toBeNull();
+    expect(result.schedule?.courses[0].weekNumbers).toBeNull();
+    expect(result.conflicts.some(value => (value as { field?: string }).field === "weeks")).toBe(true);
+  });
+
+  it("recovers missing fields only from explicit raw text", () => {
+    const result = normalizeFrozenSchedule(root([{
+      name: "课程乙_02",
+      day: 3,
+      timeLabel: null,
+      weeks: null,
+      rawText: "课程乙_02/(3-4节)1-3周,5-12周/教学楼A101/老师",
+    }]));
+    expect(result.schedule?.courses[0].name).toBe("课程乙_02");
+    expect(result.schedule?.courses[0].timeLabel).toBe("第3-4节");
+    expect(result.schedule?.courses[0].weeks).toBe("1-3周,5-12周");
+  });
+
+  it("preserves duplicate records and does not infer missing weekdays", () => {
+    const row = { name: "重复课程", day: 1, timeLabel: "第1-2节", weeks: "1-8周", rawText: null };
+    const result = normalizeFrozenSchedule(root([row, row, {
+      name: "未定位实践",
+      day: null,
+      timeLabel: null,
+      weeks: "14-16周",
+      rawText: "未定位实践/14-16周",
+    }]));
+    expect(result.schedule?.courses).toHaveLength(2);
+    expect(result.unresolved).toHaveLength(1);
+    expect(result.extraction?.warnings.some(value => value.includes("未进行猜测"))).toBe(true);
+  });
+});
