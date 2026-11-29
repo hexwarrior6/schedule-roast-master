@@ -240,14 +240,14 @@ export default function AnalysisReport({
                       aria-label={title}
                     >
                       <span className="roast-map-points">
-                        {cell?.courses.slice(0, 4).map(course => (
+                        {cell?.courses.slice(0, 3).map(course => (
                           <i
                             key={course.id}
                             className={"roast-map-point point-" + courseTone(course.name)}
                           />
                         ))}
-                        {(cell?.courses.length ?? 0) > 4 && (
-                          <small>+{(cell?.courses.length ?? 0) - 4}</small>
+                        {(cell?.courses.length ?? 0) > 3 && (
+                          <small>+{(cell?.courses.length ?? 0) - 3}</small>
                         )}
                       </span>
                       {heat > 0 && <b>{heat}</b>}
