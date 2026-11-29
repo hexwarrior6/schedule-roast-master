@@ -83,7 +83,7 @@ export default function RoastApp({accessCodeRequired}:{accessCodeRequired:boolea
   }
   function reset() {setReport(null);setDemo(false);setFile(null);setError("");setProgress("正在识别课程，请保持页面打开。");window.scrollTo({top:0,behavior:"smooth"});}
   return (
-    <div className="site">
+    <div className={report ? "site site-report" : "site"}>
       <header className="nav shell">
         <a href="/" className="brand" aria-label="课表毒舌评价师首页"><span className="brand-icon"><Flame size={19}/></span><span>课表毒舌评价师<small> SCHEDULE ROAST MASTER</small></span></a>
         <a className="github" href="https://github.com/hexwarrior6/schedule-roast-master" target="_blank" rel="noreferrer" aria-label="GitHub 仓库"><Github size={20}/><span>GitHub</span></a>
