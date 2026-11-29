@@ -199,9 +199,5 @@
 @media(min-width:481px) and (max-width:760px){.site-report .github span{display:inline}}
 
 /* The weekly map is the only intentionally compacted part of Claude's layout. */
-.site-report .roast-map-grid{grid-auto-rows:16px}
-.site-report .roast-map-cell{height:16px;aspect-ratio:auto}
-@media(min-width:720px){
-  .site-report .roast-map-grid{grid-auto-rows:20px}
-  .site-report .roast-map-cell{height:20px}
-}
+.site-report .roast-map-grid{grid-auto-rows:26px}
+.site-report .roast-map-cell{height:26px;aspect-ratio:auto}
