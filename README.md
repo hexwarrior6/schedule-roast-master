@@ -67,7 +67,7 @@ pnpm build
 
 ## 技术栈
 
-Next.js App Router · TypeScript · React · Tailwind CSS · Lucide · OpenAI SDK · Zod · html-to-image · Vitest
+Next.js App Router · TypeScript · React · Tailwind CSS · Lucide · Python · RapidOCR · ONNX Runtime · OpenCV · OpenAI SDK · Zod · html-to-image · Vitest
 
 ## 目录
 
