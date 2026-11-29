@@ -2,7 +2,7 @@
 
 上传一张大学课表截图，结合传统 OCR、表格几何结构分析与视觉语言模型识别课程，生成八维锐评与学期生存报告。
 
-**识别方案研究记录：** [中文研究报告](docs/ocr-research-report-zh.md)
+**识别方案研究记录：** [中文研究报告](docs/ocr/research-report-zh.md) · [实验记录与冻结方案](docs/ocr/README.md)
 
 ## 功能
 
@@ -69,13 +69,13 @@ pnpm build
 
 Next.js App Router · TypeScript · React · Tailwind CSS · Lucide · Python · RapidOCR · ONNX Runtime · OpenCV · OpenAI SDK · Zod · html-to-image · Vitest
 
-## 目录
+## 目录结构
 
-- app/：页面与 POST /api/analyze
-- api/ocr.py、ocr_lab/：RapidOCR、OpenCV 布局和几何拓扑预处理
-- components/：上传和报告界面
-- lib/：V22 识别流程、无损标准化、提示词、数据结构、统计及测试
-- docs/：中文 OCR 研究报告
+- `app/`：Next.js 页面与 API 路由。
+- `api/`、`ocr_lab/`：Vercel Python OCR 入口，以及 OCR、布局和几何拓扑预处理。
+- `components/`：上传、分析和报告界面。
+- `lib/`：V22 识别流程、无损标准化、提示词、数据结构、统计及测试。
+- `docs/ocr/`：中文研究报告、冻结方案说明与分轮实验记录。
 
 历史 Vue/Vite 版本与原始 Prompt 保留在 Git 历史中。本次仅保留图片导入，不实现 WakeUp、PDF、ICS、账号或课表管理。
 

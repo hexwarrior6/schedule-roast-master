@@ -250,22 +250,21 @@ Round 5.2 的结果支持两个工程判断：
 
 ## 参考的项目内实验记录
 
-以下文件记录各轮实验设计、方法定义和复现入口：
+各轮实验设计、方法定义与复现流程按时间顺序归档在 [实验记录目录](experiments/)：
 
-- OCR-EXPERIMENT.md：初始 OCR 实验与批量识别实验设计
-- OCR-ROUND2.md：第二轮探索
-- OCR-ROUND3.md：语义与字段级证据融合
-- OCR-ROUND4.md：布局感知文档理解
-- OCR-ROUND41.md：信息保留与结构/布局结合
-- OCR-ROUND5.md：表格拓扑与结构模型探索
-- OCR-ROUND51.md：证据可靠性与 V22/V23
-- OCR-ROUND52.md：B0/B1/B2 无损后处理比较
+- [初始 OCR 实验与批量识别实验](experiments/initial-experiment.md)：RapidOCR、OpenCV 网格定位与批量识别基线。
+- [Round 2](experiments/round-2.md)：OCR 证据提取、候选融合与离线策略选择。
+- [Round 3](experiments/round-3.md)：语义理解与字段级证据融合。
+- [Round 4](experiments/round-4.md)：布局感知的文档理解与结构候选。
+- [Round 4.1](experiments/round-4-1.md)：信息保留、结构与布局联合分析。
+- [Round 5](experiments/round-5.md)：表格拓扑与学习式结构识别探索。
+- [Round 5.1](experiments/round-5-1.md)：证据可靠性、V22/V23 路由与局部复核。
+- [Round 5.2](experiments/round-5-2.md)：固定 V22 输出下的 B0/B1/B2 无损后处理比较。
 
 核心实现与测试位于：
 
-- api/ocr.py、ocr_lab/：Python OCR、布局和拓扑预处理
-- lib/recognition/round51.ts：V22/V23 可靠性路由与局部复核规划
-- lib/recognition/round52.ts：B1 无损标准化与 B2 字段证据校验
-- lib/recognition/frozen-v22.ts：生产冻结的 V22 识别入口
-- lib/recognition/frozen-normalizer.ts：生产冻结的冲突感知标准化
-- lib/recognition/frozen-normalizer.test.ts：生产标准化回归测试
+- `api/ocr.py`、`ocr_lab/`：Python OCR、布局和拓扑预处理。
+- `lib/recognition/frozen-v22.ts`：生产冻结的 V22 识别入口。
+- `lib/recognition/frozen-normalizer.ts`：生产冻结的冲突感知标准化。
+- `lib/recognition/frozen-normalizer.test.ts`：生产标准化回归测试。
+- `lib/recognition/round51.ts`、`round52.ts`：V22/V23 与 B0/B1/B2 实验实现。
