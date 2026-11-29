@@ -1,7 +1,8 @@
 name: OCR experiment
 on:
+  pull_request:
   push:
-    branches: [experiment/ocr]
+    branches: [main, experiment/ocr]
   workflow_dispatch:
 permissions:
   contents: read
