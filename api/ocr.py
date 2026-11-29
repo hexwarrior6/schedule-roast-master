@@ -1,9 +1,14 @@
-"""Preview-only OCR lab. Raw binary image POST, bounded input; GET runs synthetic smoke test."""
+"""Production OCR preprocessing endpoint. Raw binary image POST with bounded input and per-instance throttling."""
 import hmac
 import json
 import os
+import time
+from threading import Lock
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
+
+ATTEMPTS = {}
+ATTEMPTS_LOCK = Lock()
 
 class handler(BaseHTTPRequestHandler):
     def respond(self,status,obj):
@@ -15,11 +20,20 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def allowed(self):
-        if os.getenv("VERCEL_ENV")=="production":
-            self.respond(404,{"error":"OCR experiment is preview only"});return False
         expected=os.getenv("ANALYSIS_ACCESS_CODE","")
         if expected and not hmac.compare_digest(self.headers.get("x-analysis-code","").encode(),expected.encode()):
             self.respond(401,{"error":"Access code required"});return False
+        forwarded=self.headers.get("x-vercel-forwarded-for") or self.headers.get("x-forwarded-for") or ""
+        ip=forwarded.split(",")[0].strip() or (self.client_address[0] if self.client_address else "local")
+        now=time.monotonic()
+        with ATTEMPTS_LOCK:
+            expired=[key for key,value in ATTEMPTS.items() if value[1]<=now]
+            for key in expired: ATTEMPTS.pop(key,None)
+            count,until=ATTEMPTS.get(ip,(0,now+60.0))
+            if count>=30:
+                self.respond(429,{"error":"Too many OCR requests; retry later"})
+                return False
+            ATTEMPTS[ip]=(count+1,until)
         return True
     def do_GET(self):
         if not self.allowed():return
