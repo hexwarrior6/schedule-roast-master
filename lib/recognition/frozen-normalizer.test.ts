@@ -105,6 +105,39 @@ describe("frozen lossless normalizer", () => {
     expect(ambiguous.schedule?.courses[0].timeLabel).toBe("第1节");
   });
 
+  it("counts single-period cells when checking match ambiguity", () => {
+    const result = normalizeFrozenSchedule(root([{
+      name: "高等数学",
+      day: 1,
+      timeLabel: null,
+      weeks: "1-16周",
+      rawText: "高等数学",
+    }]), {
+      route: "structured",
+      cells: [
+        { id: "G1", day: 1, periods: [1], text: "高等数学", spanConflict: false },
+        { id: "G2", day: 1, periods: [3, 4], text: "高等数学", spanConflict: false },
+      ],
+    });
+    expect(result.schedule?.courses[0].timeLabel).toBeNull();
+    expect(result.repairs).toHaveLength(0);
+  });
+
+  it("does not infer a merged span from a unique single-period cell", () => {
+    const result = normalizeFrozenSchedule(root([{
+      name: "高等数学",
+      day: 1,
+      timeLabel: null,
+      weeks: "1-16周",
+      rawText: "高等数学",
+    }]), {
+      route: "structured",
+      cells: [{ id: "G1", day: 1, periods: [1], text: "高等数学", spanConflict: false }],
+    });
+    expect(result.schedule?.courses[0].timeLabel).toBeNull();
+    expect(result.repairs).toHaveLength(0);
+  });
+
   it("withholds parity conflicts rather than treating them as all weeks", () => {
     const result = normalizeFrozenSchedule(root([{
       name: "概率论",
