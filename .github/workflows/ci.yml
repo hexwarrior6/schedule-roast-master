@@ -2,7 +2,7 @@ name: MVP 检查
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, experiment/ocr]
 permissions:
   contents: read
 jobs:

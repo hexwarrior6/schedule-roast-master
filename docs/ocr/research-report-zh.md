@@ -263,8 +263,8 @@ Round 5.2 的结果支持两个工程判断：
 
 核心实现与测试位于：
 
-- `api/ocr.py`、`ocr_lab/`：Python OCR、布局和拓扑预处理。
+- `api/ocr.py`、`ocr_engine/`：Python OCR、布局和拓扑预处理。
 - `lib/recognition/frozen-v22.ts`：生产冻结的 V22 识别入口。
 - `lib/recognition/frozen-normalizer.ts`：生产冻结的冲突感知标准化。
 - `lib/recognition/frozen-normalizer.test.ts`：生产标准化回归测试。
-- `lib/recognition/round51.ts`、`round52.ts`：V22/V23 与 B0/B1/B2 实验实现。
+- `lib/recognition/round51.ts`、`research/recognition-lab/algorithms/round52.ts`：V22/V23 与 B0/B1/B2 实验实现。

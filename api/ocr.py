@@ -42,9 +42,9 @@ class handler(BaseHTTPRequestHandler):
         if not self.allowed():return
         try:
             if parse_qs(urlparse(self.path).query).get("topology")==["1"]:
-                from ocr_lab.topology import smoke
+                from ocr_engine.topology import smoke
             else:
-                from ocr_lab.engine import smoke
+                from ocr_engine.engine import smoke
             self.respond(200,smoke())
         except Exception as exc:
             print("OCR smoke failure:",type(exc).__name__)
@@ -57,7 +57,7 @@ class handler(BaseHTTPRequestHandler):
         if not 0<n<=3*1024*1024:
             self.respond(413,{"error":"Upload PNG, JPEG or WebP up to 3 MB"});return
         try:
-            from ocr_lab.engine import decode,recognize,refine_regions
+            from ocr_engine.engine import decode,recognize,refine_regions
             try:image=decode(self.rfile.read(n))
             except (ValueError,OSError):
                 self.respond(400,{"error":"Invalid or oversized image"});return
@@ -76,18 +76,18 @@ class handler(BaseHTTPRequestHandler):
             report=recognize(image)
             if params.get("layout")==["1"]:
                 try:
-                    from ocr_lab.layout import build_layout
+                    from ocr_engine.layout import build_layout
                     report["layout"]=build_layout(image,report)
                 except Exception as exc:
                     if params.get("resilient")!=["1"]:raise
                     print("Layout stage failure:",type(exc).__name__)
                     report["layoutError"]="Layout stage failed: "+type(exc).__name__
             if params.get("topology")==["1"]:
-                from ocr_lab.topology import both
+                from ocr_engine.topology import both
                 report["topology"]=both(image,report,report.get("layout"))
             if params.get("topology")==["geometry"]:
                 try:
-                    from ocr_lab.topology import local_topology
+                    from ocr_engine.topology import local_topology
                     geometry=local_topology(image,report,report.get("layout"))
                     report["topology"]={"geometry":geometry,"learned":{"status":"unresolved","source":"not requested","cells":[],"ticks":[],"elapsedMs":0}}
                 except Exception as exc:
