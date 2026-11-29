@@ -9,7 +9,14 @@ function root(courses: unknown[]) {
     confidence: "medium",
     warnings: [],
     unscheduled: [],
-    coverage: Array.from({ length: 7 }, (_, index) => ({ day: index + 1, visibility: "uncertain", count: 0 })),
+    coverage: Array.from({ length: 7 }, (_, index) => ({
+      day: index + 1,
+      visibility: "uncertain",
+      count: courses.filter(value =>
+        value !== null && typeof value === "object" &&
+        (value as { day?: unknown }).day === index + 1
+      ).length,
+    })),
     courses,
   };
 }
