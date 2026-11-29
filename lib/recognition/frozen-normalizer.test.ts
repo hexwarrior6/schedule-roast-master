@@ -22,6 +22,47 @@ function root(courses: unknown[]) {
 }
 
 describe("frozen lossless normalizer", () => {
+  it("uses a unique verified merged cell to restore the full period span", () => {
+    const result = normalizeFrozenSchedule(root([{
+      name: "妇产科学",
+      day: 1,
+      timeLabel: "第1节",
+      sourceSlotLabel: "第1节",
+      weeks: "1-16周",
+      rawText: "妇产科学",
+    }]), {
+      route: "structured",
+      cells: [{ id: "G1", day: 1, periods: [1, 2], text: "妇产科学", spanConflict: false }],
+    });
+    expect(result.schedule?.courses).toHaveLength(1);
+    expect(result.schedule?.courses[0].timeLabel).toBe("第1-2节");
+    expect(result.schedule?.courses[0].periodStart).toBe(1);
+    expect(result.schedule?.courses[0].periodEnd).toBe(2);
+    expect(result.repairs.some(repair => repair.source === "verified merged-cell geometry")).toBe(true);
+  });
+
+  it("does not overwrite an explicit raw-text period or ambiguous geometry", () => {
+    const explicit = normalizeFrozenSchedule(root([{
+      name: "妇产科学", day: 1, timeLabel: "第1节", weeks: "1-16周",
+      rawText: "妇产科学/(第1节)1-16周",
+    }]), {
+      route: "structured",
+      cells: [{ id: "G1", day: 1, periods: [1, 2], text: "妇产科学", spanConflict: false }],
+    });
+    expect(explicit.schedule?.courses[0].timeLabel).toBe("第1节");
+
+    const ambiguous = normalizeFrozenSchedule(root([{
+      name: "妇产科学", day: 1, timeLabel: "第1节", weeks: "1-16周", rawText: "妇产科学",
+    }]), {
+      route: "structured",
+      cells: [
+        { id: "G1", day: 1, periods: [1, 2], text: "妇产科学", spanConflict: false },
+        { id: "G2", day: 1, periods: [1, 2], text: "妇产科学", spanConflict: false },
+      ],
+    });
+    expect(ambiguous.schedule?.courses[0].timeLabel).toBe("第1节");
+  });
+
   it("withholds parity conflicts rather than treating them as all weeks", () => {
     const result = normalizeFrozenSchedule(root([{
       name: "概率论",
