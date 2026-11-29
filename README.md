@@ -26,6 +26,15 @@ pnpm dev
 
 访问 http://localhost:3000。即使没有 API 配置，也可以体验示例报告。`pnpm dev` 仅启动 Next.js；要在本地运行 Python OCR 函数，请使用 Vercel 本地开发环境并安装 `pyproject.toml` 中的 Python 依赖。
 
+Python OCR 回归检查可在安装项目 Python 依赖后执行：
+
+```bash
+uv sync --no-dev
+uv run python -m ocr_engine.smoke_test
+uv run python -m ocr_engine.layout_test
+uv run python -m ocr_engine.topology_test
+```
+
 在 .env.local 中配置：
 
 ```dotenv
@@ -55,7 +64,7 @@ pnpm test
 pnpm build
 ```
 
-首次安装会生成 pnpm-lock.yaml，请将锁文件提交到仓库以固定依赖。当前迁移未包含锁文件。
+当前仓库尚未提交 pnpm 锁文件；依赖锁定可在单独的依赖治理变更中完成。
 
 ## Vercel 部署
 
@@ -71,11 +80,14 @@ Next.js App Router · TypeScript · React · Tailwind CSS · Lucide · Python ·
 
 ## 目录结构
 
-- `app/`：Next.js 页面与 API 路由。
-- `api/`、`ocr_lab/`：Vercel Python OCR 入口，以及 OCR、布局和几何拓扑预处理。
+- `app/`：仅保留正式 Next.js 产品页面与 `/api/analyze`。
+- `api/`：Vercel Python Function 入口（`api/ocr.py`）。
+- `ocr_engine/`：生产 OCR、OpenCV 布局与几何拓扑实现，以及 Python 回归测试。
 - `components/`：上传、分析和报告界面。
-- `lib/`：V22 识别流程、无损标准化、提示词、数据结构、统计及测试。
+- `lib/`：生产识别链路、共享数据结构、标准化、统计及测试。
+- `research/recognition-lab/`：历史实验页面、API、算法和实验测试源码；不作为正式 Next.js 路由。
 - `docs/ocr/`：中文研究报告、冻结方案说明与分轮实验记录。
+- `.github/workflows/`：TypeScript、Next.js 与 Python OCR 自动化检查。
 
 历史 Vue/Vite 版本与原始 Prompt 保留在 Git 历史中。本次仅保留图片导入，不实现 WakeUp、PDF、ICS、账号或课表管理。
 

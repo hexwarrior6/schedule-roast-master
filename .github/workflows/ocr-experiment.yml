@@ -20,7 +20,7 @@ jobs:
       - run: python -m pip install uv==0.13.5
       - run: uv sync --no-dev
       - run: uv run python -c "import cv2, importlib.metadata as m; assert not any(d.metadata['Name'].lower() == 'opencv-python' for d in m.distributions()); print(cv2.__version__)"
-      - run: uv run python -m ocr_lab.smoke_test
+      - run: uv run python -m ocr_engine.smoke_test
 
-      - run: uv run python -m ocr_lab.layout_test
-      - run: uv run python -m ocr_lab.topology_test
+      - run: uv run python -m ocr_engine.layout_test
+      - run: uv run python -m ocr_engine.topology_test
