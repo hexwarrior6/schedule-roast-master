@@ -212,7 +212,7 @@
   max-width:100%;
   overflow-x:clip;
 }
-.site-report.home-page{padding-bottom:28px}
+.site-report.home-page{display:flex;flex-direction:column;padding-bottom:28px}
 .site-report.report-page{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .site-report .shell{width:min(calc(100% - 24px),720px);max-width:720px}
 .site-report .nav{
