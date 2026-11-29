@@ -433,3 +433,11 @@ th{color:var(--muted);white-space:nowrap}
  .roast-load-grid{gap:2px}
  .roast-load-day small{font-size:7px}
 }
+
+
+@media(max-width:760px){
+ .roast-map-section .roast-v3-heading,
+ .roast-load-section .roast-v3-heading,
+ .roast-notes-v3 .roast-v3-heading{flex-wrap:wrap}
+ .roast-map-stamp{margin-left:0}
+}
