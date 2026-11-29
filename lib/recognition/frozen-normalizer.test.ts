@@ -154,6 +154,64 @@ describe("frozen lossless normalizer", () => {
     expect(result.repairs).toHaveLength(0);
   });
 
+  it("counts sourceDayLabel fallback records as cell owners", () => {
+    const result = normalizeFrozenSchedule(root([
+      {
+        name: "高等数学",
+        day: 1,
+        timeLabel: "第1节",
+        weeks: "1-8周",
+        rawText: "高等数学",
+      },
+      {
+        name: "高等数学",
+        day: null,
+        sourceDayLabel: "周一",
+        timeLabel: "第1-2节",
+        weeks: "9-16周",
+        rawText: "高等数学",
+      },
+    ]), {
+      route: "structured",
+      cells: [{ id: "G1", day: 1, periods: [1, 2], text: "高等数学", spanConflict: false }],
+    });
+
+    expect(result.schedule?.courses).toHaveLength(2);
+    expect(result.schedule?.courses[0].day).toBe(1);
+    expect(result.schedule?.courses[0].timeLabel).toBe("第1节");
+    expect(result.schedule?.courses[1].day).toBe(1);
+    expect(result.schedule?.courses[1].timeLabel).toBe("第1-2节");
+    expect(result.repairs).toHaveLength(0);
+  });
+
+  it("counts rawText name fallback records as cell owners", () => {
+    const result = normalizeFrozenSchedule(root([
+      {
+        name: "高等数学",
+        day: 1,
+        timeLabel: "第1节",
+        weeks: "1-8周",
+        rawText: "高等数学",
+      },
+      {
+        name: null,
+        day: 1,
+        timeLabel: "第1-2节",
+        weeks: "9-16周",
+        rawText: "高等数学/(第1-2节)9-16周",
+      },
+    ]), {
+      route: "structured",
+      cells: [{ id: "G1", day: 1, periods: [1, 2], text: "高等数学", spanConflict: false }],
+    });
+
+    expect(result.schedule?.courses).toHaveLength(2);
+    expect(result.schedule?.courses[0].timeLabel).toBe("第1节");
+    expect(result.schedule?.courses[1].name).toBe("高等数学");
+    expect(result.schedule?.courses[1].timeLabel).toBe("第1-2节");
+    expect(result.repairs).toHaveLength(0);
+  });
+
   it("withholds parity conflicts rather than treating them as all weeks", () => {
     const result = normalizeFrozenSchedule(root([{
       name: "概率论",
