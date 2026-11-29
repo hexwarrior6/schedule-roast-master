@@ -127,6 +127,8 @@ function applyVerifiedMergedSpans(root: Raw, assessment: VerifiedPeriodAssessmen
       ...sourcePeriods.periods,
       ...(slotPeriod ? [slotPeriod] : []),
     ];
+    const hintKeys = new Set(hints.map(hint => hint[0] + "-" + hint[1]));
+    const hintsConflict = hintKeys.size > 1;
 
     const cells = assessment.cells.filter(cell => {
       const periods = cell.periods;
@@ -137,7 +139,7 @@ function applyVerifiedMergedSpans(root: Raw, assessment: VerifiedPeriodAssessmen
       return hints.some(hint => periodHintMatchesCell(hint, periods));
     });
 
-    const eligible = !sourcePeriods.explicit &&
+    const eligible = !hintsConflict && !sourcePeriods.explicit &&
       (!suppliedLabel || (!!suppliedPeriod && suppliedPeriod[0] === suppliedPeriod[1]));
 
     return { row, name: normalizedName, suppliedLabel, cells, eligible };
