@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { ArrowLeft, CalendarDays, Download, Flame, Sparkles } from "lucide-react";
 import { toPng } from "html-to-image";
+import { analyzeCourses } from "@/lib/analyzer";
 import { scoreTimetable } from "@/lib/score";
 import { dimensions, type Report } from "@/lib/schema";
 
