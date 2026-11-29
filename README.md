@@ -2,7 +2,7 @@
 
 上传一张大学课表截图，结合传统 OCR、表格几何结构分析与视觉语言模型识别课程，生成八维锐评与学期生存报告。
 
-**识别方案研究记录：** [中文研究报告](docs/ocr/research-report-zh.md) · [实验记录与冻结方案](docs/ocr/README.md)
+**识别方案研究记录：** [图表化中文研究报告](docs/ocr/research-report-zh.md) · [实验记录与冻结方案](docs/ocr/README.md) · [Round 5.2 参考标注集](docs/ocr/annotations/round52-reference-annotations.csv)
 
 ## 功能
 

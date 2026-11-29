@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560">
+ <rect width="1200" height="560" fill="#FFFFFF"/>
+ <text x="54" y="54" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="27" font-weight="700" fill="#14243A">图 6｜B2 字段证据校验：诊断多，补全为零</text>
+ <text x="54" y="84" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="15" fill="#64748B">B2 使用 231 个 OCR 证据单元格，但未产生可验证的课程字段变更。</text>
+<rect x="80" y="190" width="215" height="175" rx="14" fill="#F7F9FC" stroke="#E6EBF1"/>
+<rect x="80" y="190" width="215" height="8" rx="4" fill="#3478C8"/>
+<text x="187" y="265" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="700" fill="#14243A">231</text>
+<text x="187" y="305" text-anchor="middle" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="17" font-weight="700" fill="#14243A">证据单元格</text>
+<text x="187" y="335" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#64748B">OCR evidence cells</text><rect x="355" y="190" width="215" height="175" rx="14" fill="#F7F9FC" stroke="#E6EBF1"/>
+<rect x="355" y="190" width="215" height="8" rx="4" fill="#E39A43"/>
+<text x="462" y="265" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="700" fill="#14243A">62</text>
+<text x="462" y="305" text-anchor="middle" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="17" font-weight="700" fill="#14243A">字段冲突</text>
+<text x="462" y="335" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#64748B">conflicts</text><rect x="630" y="190" width="215" height="175" rx="14" fill="#F7F9FC" stroke="#E6EBF1"/>
+<rect x="630" y="190" width="215" height="8" rx="4" fill="#C95C5C"/>
+<text x="737" y="265" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="700" fill="#14243A">22</text>
+<text x="737" y="305" text-anchor="middle" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="17" font-weight="700" fill="#14243A">无法唯一匹配</text>
+<text x="737" y="335" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#64748B">unmatched</text><rect x="905" y="190" width="215" height="175" rx="14" fill="#F7F9FC" stroke="#E6EBF1"/>
+<rect x="905" y="190" width="215" height="8" rx="4" fill="#18A999"/>
+<text x="1012" y="265" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="700" fill="#14243A">0</text>
+<text x="1012" y="305" text-anchor="middle" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="17" font-weight="700" fill="#14243A">成功变更</text>
+<text x="1012" y="335" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#64748B">schedule changes</text>
+<text x="80" y="435" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="15" fill="#64748B">B1 与 B2 的课程数组在 30/30 张图片上完全一致。</text>
+<text x="80" y="470" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="15" fill="#64748B">结论：在证据不能唯一归属到课程记录时，自动补全没有形成可验证收益。</text>
+</svg>

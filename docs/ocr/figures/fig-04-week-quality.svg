@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640">
+ <rect width="1200" height="640" fill="#FFFFFF"/>
+ <text x="54" y="54" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="27" font-weight="700" fill="#14243A">图 4｜周次字段：覆盖率不等于语义正确率</text>
+ <text x="54" y="84" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="15" fill="#64748B">左：周次字段非空比例；右：在事件级匹配成功记录中的周次语义完全一致比例。</text>
+<text x="70" y="145" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#14243A">周次文本非空比例</text>
+<text x="645" y="145" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#14243A">周次语义完全一致率</text>
+<rect x="80" y="205" width="95" height="192.48" rx="7" fill="#3478C8"/>
+<text x="127" y="387.48" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#14243A">80.2%</text>
+<text x="127" y="470" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#14243A">B0</text><rect x="245" y="205" width="95" height="224.64" rx="7" fill="#18A999"/>
+<text x="292" y="419.64" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#14243A">93.6%</text>
+<text x="292" y="470" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#14243A">B1</text><rect x="410" y="205" width="95" height="224.64" rx="7" fill="#18A999"/>
+<text x="457" y="419.64" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#14243A">93.6%</text>
+<text x="457" y="470" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#14243A">B2</text>
+<rect x="655" y="205" width="95" height="198.72" rx="7" fill="#3478C8"/>
+<text x="702" y="393.72" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#14243A">82.8%</text>
+<text x="702" y="470" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#14243A">B0</text><rect x="820" y="205" width="95" height="201.6" rx="7" fill="#18A999"/>
+<text x="867" y="396.6" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#14243A">84%</text>
+<text x="867" y="470" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#14243A">B1</text><rect x="985" y="205" width="95" height="201.6" rx="7" fill="#18A999"/>
+<text x="1032" y="396.6" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#14243A">84%</text>
+<text x="1032" y="470" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#14243A">B2</text>
+<line x1="600" y1="135" x2="600" y2="505" stroke="#E6EBF1" stroke-width="2"/>
+<text x="70" y="535" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="13" fill="#64748B">B1 有 218/233 条非空周次字段；其中 4 条来自原图未显式注明周次的课程。</text>
+<text x="70" y="562" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="13" fill="#64748B">周次语义比较按正向周次集合、例外标记及未注明状态分别核对，仅统计事件级匹配成功记录。</text>
+</svg>

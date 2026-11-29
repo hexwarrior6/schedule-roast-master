@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560">
+ <rect width="1200" height="560" fill="#FFFFFF"/>
+ <text x="54" y="54" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="27" font-weight="700" fill="#14243A">图 2｜Round 5.2 数据集构成</text>
+ <text x="54" y="84" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="15" fill="#64748B">30 张图片均为合成课表；H01–H10 是 manifest 定义的留出子集。</text>
+<text x="60" y="145" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#14243A">样本划分</text>
+<rect x="60" y="170" width="1080" height="42" rx="8" fill="#E6EBF1"/>
+<rect x="60" y="170" width="720" height="42" rx="8" fill="#3478C8"/>
+<rect x="780" y="170" width="360" height="42" rx="8" fill="#18A999"/>
+<text x="420" y="197" text-anchor="middle" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">开发子集 D01–D20｜20 张（66.7%）</text>
+<text x="960" y="197" text-anchor="middle" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">留出子集 H01–H10｜10 张（33.3%）</text>
+<text x="60" y="280" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#14243A">版式类型</text>
+<rect x="60" y="305" width="1080" height="42" rx="8" fill="#E6EBF1"/>
+<rect x="60" y="305" width="900" height="42" rx="8" fill="#3478C8"/>
+<rect x="960" y="305" width="180" height="42" rx="8" fill="#E39A43"/>
+<text x="510" y="332" text-anchor="middle" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">星期列 × 节次行｜25 张（83.3%）</text>
+<text x="1050" y="332" text-anchor="middle" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">转置布局｜5</text>
+<text x="60" y="415" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="15" fill="#64748B">留出子集内部：5 张标准布局 + 5 张星期行 / 节次列布局。</text>
+<text x="60" y="455" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="15" fill="#64748B">参考标注：233 条课程事件（开发 157 条；留出 76 条）。所有图片的 manifest SHA-256 均核验通过。</text>
+<text x="60" y="505" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="13" fill="#C95C5C">注意：标注在原始模型输出生成后制作，留出子集不是盲测或前瞻性独立测试。</text>
+</svg>
