@@ -124,8 +124,8 @@ export function normalizeFrozenSchedule(input: unknown) {
     const hasNegativeWeekMarker = Boolean(rawWeeks && /(?:不上|不排|停课|停上|不安排)/u.test(rawWeeks));
     const suppliedFixed = suppliedWeeks ? repairWeek(suppliedWeeks) : null;
     const rawFixed = rawWeeks ? repairWeek(rawWeeks) : null;
-    const suppliedWeekNumbers = suppliedFixed ? parseWeekNumbers(suppliedFixed, termWeeks) : null;
-    const rawWeekNumbers = rawFixed ? parseWeekNumbers(rawFixed, termWeeks) : null;
+    const suppliedWeekNumbers = typeof suppliedFixed === "string" ? parseWeekNumbers(suppliedFixed, termWeeks) : null;
+    const rawWeekNumbers = typeof rawFixed === "string" ? parseWeekNumbers(rawFixed, termWeeks) : null;
     let weeks: string | null = suppliedWeeks;
 
     if (hasNegativeWeekMarker) {
@@ -141,11 +141,11 @@ export function normalizeFrozenSchedule(input: unknown) {
       if (typeof suppliedFixed === "string" && suppliedFixed !== suppliedWeeks && suppliedWeekNumbers) {
         weeks = suppliedFixed;
         repairs.push({ index, field: "weeks", before: suppliedWeeks, after: weeks, source: "safe suffix normalization" });
-      } else if (!suppliedWeekNumbers && rawWeekNumbers && !hasNegativeWeekMarker) {
+      } else if (!suppliedWeekNumbers && rawWeekNumbers && typeof rawFixed === "string" && !hasNegativeWeekMarker) {
         weeks = rawFixed;
         repairs.push({ index, field: "weeks", before: suppliedWeeks, after: weeks, source: "rawText fallback" });
       }
-    } else if (rawWeekNumbers && rawFixed) {
+    } else if (rawWeekNumbers && typeof rawFixed === "string") {
       weeks = rawFixed;
       repairs.push({ index, field: "weeks", before: null, after: weeks, source: "rawText fallback" });
     } else if (rawWeeks) {
