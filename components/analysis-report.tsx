@@ -87,10 +87,23 @@ export default function AnalysisReport({
   const highlights = [...report.reviews]
     .sort((a, b) => (a.score ?? 50) - (b.score ?? 50))
     .slice(0, 4);
+  const mapFootnoteBase =
+    "点位按可见课表安排展示；单周、双周课程会在同一坐标叠加，不代表同一周同时上课。";
+  const unplacedDetails = heatmap.unplaced.map(course => {
+    const day = weekdays[course.day - 1] ?? "星期未知";
+    const slot = course.timeLabel ||
+      (course.start && course.end ? course.start + "–" + course.end :
+        course.periodStart !== null && course.periodEnd !== null
+          ? course.periodStart + "–" + course.periodEnd + " 节"
+          : "时间未识别");
+    const weeks = course.weekNumbers?.length
+      ? "，第 " + course.weekNumbers.join("、") + " 周"
+      : "";
+    return day + " " + course.name + "（" + slot + weeks + "）";
+  }).join("；");
   const mapFootnote = heatmap.unplaced.length
-    ? "点位按可见课表安排展示；单周、双周课程会在同一坐标叠加，不代表同一周同时上课。另有 " +
-      heatmap.unplaced.length + " 项课程缺少可定位时间，未计入地图。"
-    : "点位按可见课表安排展示；单周、双周课程会在同一坐标叠加，不代表同一周同时上课。";
+    ? mapFootnoteBase + " 未落位课程：" + unplacedDetails
+    : mapFootnoteBase;
 
   async function save() {
     if (!poster.current) return;
