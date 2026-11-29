@@ -57,12 +57,88 @@ function excerpt(rawText: string | null) {
   };
 }
 
+type VerifiedPeriodAssessment = {
+  route: "structured" | "context";
+  cells: Array<{ id: string; day: number; periods: number[]; text: string; spanConflict: boolean }>;
+};
+
+const compactCourseText = (value: string) => value.normalize("NFKC").toLowerCase()
+  .replace(/[\\s、，,；;。:：]/g, "")
+  .replace(/[–—−~～至]/g, "-");
+
+function sourceSlotPeriod(value: string | null): [number, number] | null {
+  if (!value) return null;
+  const parsed = parsePeriods(canonicalPeriod(value) ?? value);
+  if (parsed) return parsed;
+  const match = value.normalize("NFKC").trim().match(/^(?:第)?(\\d{1,2})$/);
+  const period = match ? Number(match[1]) : 0;
+  return period >= 1 && period <= 30 ? [period, period] : null;
+}
+
+function applyVerifiedMergedSpans(root: Raw, assessment: VerifiedPeriodAssessment | undefined, repairs: Repair[]): Raw {
+  if (assessment?.route !== "structured" || !Array.isArray(root.courses)) return root;
+
+  const entries = root.courses.map(value => {
+    const row = object(value);
+    if (!row) return null;
+    const name = text(row.name, 100) ?? "";
+    const normalizedName = compactCourseText(name);
+    const day = dayNumber(row.day);
+    const rawText = text(row.rawText, 300);
+    const suppliedLabel = text(row.timeLabel, 80);
+    const period = suppliedLabel ? parsePeriods(canonicalPeriod(suppliedLabel) ?? suppliedLabel) : null;
+
+    // Literal source periods remain authoritative; geometry only repairs an omitted
+    // or single-start-period label, never a stated range or an ambiguous label.
+    if (normalizedName.length < 2 || day === null || excerpt(rawText).period ||
+        (suppliedLabel && !period) || (period && period[0] !== period[1])) return null;
+
+    const hint = period ?? sourceSlotPeriod(text(row.sourceSlotLabel, 64));
+    const cells = assessment.cells.filter(cell => {
+      const periods = cell.periods;
+      if (cell.day !== day || cell.spanConflict || periods.length < 2 ||
+          !compactCourseText(cell.text).includes(normalizedName)) return false;
+      if (!periods.every((n, i) => i === 0 || n === periods[i - 1] + 1)) return false;
+      return !hint || (hint[0] === hint[1]
+        ? hint[0] >= periods[0] && hint[0] <= periods[periods.length - 1]
+        : hint[0] === periods[0] && hint[1] === periods[periods.length - 1]);
+    });
+    return { row, name: normalizedName, suppliedLabel, cells };
+  });
+
+  // Require a one-to-one course-to-cell match. Repeated names or multiple
+  // records in the same physical cell are deliberately left unchanged.
+  const cellOwners = new Map<string, number>();
+  for (const entry of entries) if (entry) for (const cell of entry.cells) {
+    cellOwners.set(cell.id, (cellOwners.get(cell.id) ?? 0) + 1);
+  }
+
+  let changed = false;
+  const courses = root.courses.map((value, index) => {
+    const entry = entries[index];
+    if (!entry || entry.cells.length !== 1 || cellOwners.get(entry.cells[0].id) !== 1) return value;
+    const periods = entry.cells[0].periods;
+    const timeLabel = `第${periods[0]}-${periods[periods.length - 1]}节`;
+    if (entry.suppliedLabel === timeLabel) return value;
+
+    repairs.push({
+      index, field: "timeLabel", before: entry.suppliedLabel,
+      after: timeLabel, source: "verified merged-cell geometry",
+    });
+    changed = true;
+    return { ...entry.row, timeLabel };
+  });
+
+  return changed ? { ...root, courses } : root;
+}
+
 /** Preserve source text and repeated rows; reject week-semantic conflicts instead of guessing. */
-export function normalizeFrozenSchedule(input: unknown) {
-  const root = object(input);
+export function normalizeFrozenSchedule(input: unknown, assessment?: VerifiedPeriodAssessment) {
   const repairs: Repair[] = [];
   const unresolved: Unresolved[] = [];
   const conflicts: unknown[] = [];
+  const sourceRoot = object(input);
+  const root = sourceRoot ? applyVerifiedMergedSpans(sourceRoot, assessment, repairs) : null;
   if (!root || root.status === "unreadable" || !Array.isArray(root.courses) || root.courses.length > 150) {
     return { schedule: null as CanonicalSchedule | null, extraction: null as Extraction | null, repairs, unresolved: [{ index: -1, reason: "invalid or unreadable extraction root" }], conflicts };
   }
