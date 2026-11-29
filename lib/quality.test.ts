@@ -19,11 +19,11 @@ describe("证据保留与质量保护",()=>{
     if(!result.success||result.data.status!=="ok")throw Error("invalid");
     expect(result.data.courses[0]).toMatchObject({timeLabel:null,weeks:null});
   });
-  it("六条可解析、十条未知时不给幸福度",()=>{
+  it("字段不完整时仍提供娱乐性估算",()=>{
     const x=fixture(Array.from({length:16},(_,i)=>c("C"+i,1+i%5,"第1-2节",i<6?"1-16周":null)));
     const s=buildTimetable(x);expect(qualityOf(s).bothKnown).toBe(6);
-    expect(needsRecheck(x)).toBe(true);expect(scoreTimetable(s).score).toBeNull();
-    expect(scoreTimetable(s).metrics.endurance.score).toBeNull();
+    expect(needsRecheck(x)).toBe(true);expect(scoreTimetable(s).score).toEqual(expect.any(Number));
+    expect(scoreTimetable(s).metrics.endurance.score).toEqual(expect.any(Number));
   });
   it("不覆盖非目标日期，接受补齐周次的候选日期",()=>{
     const a=fixture([c("A",1,"第4节",null),c("B",2,"第1-2节","第1周","B/(1-2节)第1周")]);
