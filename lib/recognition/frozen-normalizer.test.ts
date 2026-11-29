@@ -15,7 +15,7 @@ function root(courses: unknown[]) {
 }
 
 describe("frozen lossless normalizer", () => {
-  it("preserves odd-week parity when structured and raw evidence agree", () => {
+  it("withholds parity conflicts rather than treating them as all weeks", () => {
     const result = normalizeFrozenSchedule(root([{
       name: "概率论",
       day: 1,
@@ -37,6 +37,8 @@ describe("frozen lossless normalizer", () => {
       rawText: "概率论/(第1-2节)1-16周(单周)/教学楼A101/张老师",
     }]));
     expect(result.schedule?.courses[0].weekNumbers).toEqual([1, 3, 5, 7, 9, 11, 13, 15]);
+    expect(result.schedule?.courses[0].rawText).toBe("概率论/(第1-2节)1-16周(单周)");
+    expect(result.schedule?.courses[0].rawText).not.toContain("张老师");
     expect(result.conflicts).toHaveLength(0);
   });
 
