@@ -110,12 +110,15 @@ function applyVerifiedMergedSpans(root: Raw, assessment: VerifiedPeriodAssessmen
   const entries = root.courses.map(value => {
     const row = object(value);
     if (!row) return null;
-    const name = text(row.name, 100) ?? "";
+    const rawText = text(row.rawText, 300);
+    const parsedSource = excerpt(rawText);
+    // Mirror the downstream normalizer's identity fallbacks exactly: explicit
+    // weekday first, then sourceDayLabel; structured name first, then rawText.
+    const name = text(row.name, 100) ?? parsedSource.name?.slice(0, 100) ?? "";
     const normalizedName = compactCourseText(name);
-    const day = dayNumber(row.day);
+    const day = dayNumber(row.day) ?? dayNumber(row.sourceDayLabel);
     if (normalizedName.length < 2 || day === null) return null;
 
-    const rawText = text(row.rawText, 300);
     const sourcePeriods = rawPeriodEvidence(rawText);
     const suppliedLabel = text(row.timeLabel, 80);
     const suppliedPeriod = suppliedLabel
