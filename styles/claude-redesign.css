@@ -778,3 +778,52 @@
 @media(prefers-reduced-motion:reduce){
   .site-report *, .site-report *::before, .site-report *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Mobile report actions live in a body portal so viewport-fixed positioning
+   is not affected by clipping, transforms, or containing blocks in the page. */
+.site-report.report-toolbar-portal-root{
+  position:fixed;
+  inset:auto 0 0;
+  z-index:1000;
+  display:block;
+  width:100%;
+  max-width:none;
+  height:auto;
+  min-height:0;
+  margin:0;
+  padding:0;
+  overflow:visible;
+  background:none;
+  box-shadow:none;
+  pointer-events:none;
+}
+.site-report.report-toolbar-portal-root .report-toolbar{
+  position:static;
+  inset:auto;
+  z-index:auto;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  width:100%;
+  margin:0;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  border-top:var(--line);
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(12px);
+  box-shadow:0 -4px 16px rgba(35,25,66,.12);
+  pointer-events:auto;
+}
+.site-report.report-toolbar-portal-root .report-toolbar button{
+  flex:1;
+  min-width:0;
+  min-height:44px;
+  white-space:normal;
+}
+.site-report.report-toolbar-portal-root .report-toolbar .primary-button{flex:1.5}
+@media(max-width:719px){
+  .site-report .report-toolbar-inline{display:none!important}
+}
+@media(min-width:720px){
+  .site-report.report-toolbar-portal-root{display:none!important}
+}

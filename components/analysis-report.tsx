@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   AlarmClock, ArrowLeft, Battery, Brain, CalendarDays, Coffee,
   Download, Flame, Gauge, Layers, Sparkles, Timer, Zap, ShieldAlert,
@@ -51,6 +52,9 @@ export default function AnalysisReport({
 }) {
   const poster = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
+  const [portalReady, setPortalReady] = useState(false);
+
+  useEffect(() => setPortalReady(true), []);
   const [saveError, setSaveError] = useState("");
 
   const fallbackExtraction: Extraction = {
@@ -129,7 +133,7 @@ export default function AnalysisReport({
 
   return (
     <section className="report roast-v3">
-      <div className="report-toolbar roast-toolbar">
+      <div className="report-toolbar roast-toolbar report-toolbar-inline">
         <button className="secondary-button" onClick={onReset}>
           <ArrowLeft size={17} /> 再测一张
         </button>
@@ -137,6 +141,19 @@ export default function AnalysisReport({
           <Download size={17} /> {saving ? "正在制作…" : "保存分享海报"}
         </button>
       </div>
+      {portalReady && createPortal(
+        <div className="site-report report-toolbar-portal-root">
+          <div className="report-toolbar roast-toolbar report-toolbar-portal">
+            <button className="secondary-button" onClick={onReset}>
+              <ArrowLeft size={17} /> 再测一张
+            </button>
+            <button className="primary-button compact" onClick={save} disabled={saving}>
+              <Download size={17} /> {saving ? "正在制作…" : "保存分享海报"}
+            </button>
+          </div>
+        </div>,
+        document.body
+      )}
       {saveError && <p className="error" role="alert">{saveError}</p>}
 
       <div className="roast-poster roast-poster-v3" ref={poster}>
