@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "@/styles/claude-redesign.css";
 
 export const metadata: Metadata = {
   title: "课表毒舌评价师 · Schedule Roast Master",
