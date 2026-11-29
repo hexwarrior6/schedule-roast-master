@@ -345,7 +345,8 @@
   overflow-wrap:anywhere;
 }
 .site-report.home-page .art-label{
-  right:8px;
+  left:8px;
+  right:auto;
   bottom:5px;
   max-width:50%;
   font-size:9px;
@@ -630,6 +631,8 @@
 /* Long-content and intrinsic sizing safeguards across the report */
 .site-report .roast-cover-main{grid-template-columns:minmax(0,1fr) auto;min-width:0}
 .site-report .roast-cover-copy{min-width:0}
+.site-report .roast-eyebrow,
+.site-report .roast-level{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .site-report .roast-cover h1{
   min-width:0;
   max-width:100%;
@@ -723,7 +726,7 @@
   .site-report.home-page .feature-strip>div{padding:11px 12px}
   .site-report .roast-notes-grid{grid-template-columns:minmax(0,1fr)}
   .site-report .roast-v3-heading{gap:8px}
-  .site-report .roast-map-grid{padding:8px 6px}
+  .site-report .roast-map-grid{padding:8px 6px;grid-auto-rows:25px}
   .site-report .roast-map-cell{height:25px}
   .site-report .roast-map-points-full{display:none}
   .site-report .roast-map-points-compact{display:flex;max-width:calc(100% - 10px);gap:2px}
@@ -755,7 +758,7 @@
   .site-report .roast-stats>div>span{font-size:9.5px}
   .site-report .roast-stats strong{font-size:20px}
   .site-report .roast-stats small{font-size:9px}
-  .site-report .roast-map-grid{grid-template-columns:17px repeat(7,minmax(0,1fr));gap:2px;padding:7px 5px}
+  .site-report .roast-map-grid{grid-template-columns:17px repeat(7,minmax(0,1fr));gap:2px;padding:7px 5px;grid-auto-rows:23px}
   .site-report .roast-map-day{font-size:10px}
   .site-report .roast-map-row-label{font-size:9px}
   .site-report .roast-map-cell{height:23px;border-width:1.5px;border-radius:6px}
