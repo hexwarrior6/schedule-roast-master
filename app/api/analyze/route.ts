@@ -165,7 +165,7 @@ export async function POST(request: Request) {
       return fail(typeof raw.reason === "string" ? raw.reason : "图片中没有可确认的课表内容。", 422);
     }
 
-    const normalized = normalizeFrozenSchedule(raw);
+    const normalized = normalizeFrozenSchedule(raw, recognized.assessment);
     if (!normalized.schedule || !normalized.extraction) {
       console.warn("Frozen schedule normalization failed", {
         model: recognized.model,

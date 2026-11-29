@@ -57,12 +57,143 @@ function excerpt(rawText: string | null) {
   };
 }
 
+type VerifiedPeriodAssessment = {
+  route: "structured" | "context";
+  cells: Array<{ id: string; day: number; periods: number[]; text: string; spanConflict: boolean }>;
+};
+
+const compactCourseText = (value: string) => value.normalize("NFKC").toLowerCase()
+  .replace(/[\s、，,；;。:：]/g, "")
+  .replace(/[–—−~～至]/g, "-");
+
+function sourceSlotPeriod(value: string | null): [number, number] | null {
+  if (!value) return null;
+  const parsed = parsePeriods(canonicalPeriod(value) ?? value);
+  if (parsed) return parsed;
+  const match = value.normalize("NFKC").trim().match(/^(?:第)?(\d{1,2})$/);
+  const period = match ? Number(match[1]) : 0;
+  return period >= 1 && period <= 30 ? [period, period] : null;
+}
+
+function rawPeriodEvidence(value: string | null): {
+  explicit: boolean;
+  periods: [number, number][];
+} {
+  if (!value) return { explicit: false, periods: [] };
+  // Accept period mentions wherever they occur in the literal source text,
+  // not only the common /(第1-2节) delimiter form.
+  const matches = [...value.normalize("NFKC").matchAll(
+    /(?:第\s*)?([一二三四五六七八九十\d]{1,2})(?:\s*[-–—~至]\s*(?:第\s*)?([一二三四五六七八九十\d]{1,2}))?\s*节/g
+  )];
+  const periods = matches.flatMap(match => {
+    const normalized = canonicalPeriod(match[0]) ?? match[0];
+    const parsed = parsePeriods(normalized);
+    return parsed ? [parsed] : [];
+  });
+  return { explicit: matches.length > 0, periods };
+}
+
+function periodHintMatchesCell(hint: [number, number], periods: number[]): boolean {
+  if (!periods.length) return false;
+  const first = periods[0];
+  const last = periods[periods.length - 1];
+  return hint[0] === hint[1]
+    ? hint[0] >= first && hint[0] <= last
+    : hint[0] === first && hint[1] === last;
+}
+
+function applyVerifiedMergedSpans(root: Raw, assessment: VerifiedPeriodAssessment | undefined, repairs: Repair[]): Raw {
+  if (assessment?.route !== "structured" || !Array.isArray(root.courses)) return root;
+
+  // Build geometric matches for every recognizable record first. Records that
+  // are not eligible for repair must still count as owners of their physical cell.
+  const entries = root.courses.map(value => {
+    const row = object(value);
+    if (!row) return null;
+    const rawText = text(row.rawText, 300);
+    const parsedSource = excerpt(rawText);
+    // Mirror the downstream normalizer's identity fallbacks exactly: explicit
+    // weekday first, then sourceDayLabel; structured name first, then rawText.
+    const name = text(row.name, 100) ?? parsedSource.name?.slice(0, 100) ?? "";
+    const normalizedName = compactCourseText(name);
+    const day = dayNumber(row.day) ?? dayNumber(row.sourceDayLabel);
+    if (normalizedName.length < 2 || day === null) return null;
+
+    const sourcePeriods = rawPeriodEvidence(rawText);
+    const suppliedLabel = text(row.timeLabel, 80);
+    const suppliedPeriod = suppliedLabel
+      ? parsePeriods(canonicalPeriod(suppliedLabel) ?? suppliedLabel)
+      : null;
+    const slotPeriod = sourceSlotPeriod(text(row.sourceSlotLabel, 64));
+    const hints = [
+      ...(suppliedPeriod ? [suppliedPeriod] : []),
+      ...sourcePeriods.periods,
+      ...(slotPeriod ? [slotPeriod] : []),
+    ];
+    const hintKeys = new Set(hints.map(hint => hint[0] + "-" + hint[1]));
+    const hintsConflict = hintKeys.size > 1;
+
+    const cells = assessment.cells.filter(cell => {
+      const periods = cell.periods;
+      if (cell.day !== day || !compactCourseText(cell.text).includes(normalizedName)) return false;
+      // Unknown or single-period cells still count as possible matches. They
+      // cannot justify a span repair, but must prevent a false unique match.
+      if (!periods.length || !hints.length) return true;
+      return hints.some(hint => periodHintMatchesCell(hint, periods));
+    });
+
+    const eligible = !hintsConflict && !sourcePeriods.explicit &&
+      (!suppliedLabel || (!!suppliedPeriod && suppliedPeriod[0] === suppliedPeriod[1]));
+
+    return { row, name: normalizedName, suppliedLabel, cells, eligible };
+  });
+
+  // Count all records that can refer to a cell, including rows with explicit
+  // periods or an already complete range. This prevents partial repairs when
+  // one merged visual block contains multiple week-specific arrangements.
+  const cellOwners = new Map<string, Set<number>>();
+  for (const [index, entry] of entries.entries()) {
+    if (!entry) continue;
+    for (const cell of entry.cells) {
+      const owners = cellOwners.get(cell.id) ?? new Set<number>();
+      owners.add(index);
+      cellOwners.set(cell.id, owners);
+    }
+  }
+
+  let changed = false;
+  const courses = root.courses.map((value, index) => {
+    const entry = entries[index];
+    if (!entry?.eligible || entry.cells.length !== 1 ||
+        cellOwners.get(entry.cells[0].id)?.size !== 1) return value;
+
+    const cell = entry.cells[0];
+    const periods = cell.periods;
+    if (cell.spanConflict || periods.length < 2 ||
+        !periods.every((period, periodIndex) => periodIndex === 0 || period === periods[periodIndex - 1] + 1)) {
+      return value;
+    }
+    const timeLabel = "第" + periods[0] + "-" + periods[periods.length - 1] + "节";
+    if (entry.suppliedLabel === timeLabel) return value;
+
+    repairs.push({
+      index, field: "timeLabel", before: entry.suppliedLabel,
+      after: timeLabel, source: "verified merged-cell geometry",
+    });
+    changed = true;
+    return { ...entry.row, timeLabel };
+  });
+
+  return changed ? { ...root, courses } : root;
+}
+
 /** Preserve source text and repeated rows; reject week-semantic conflicts instead of guessing. */
-export function normalizeFrozenSchedule(input: unknown) {
-  const root = object(input);
+export function normalizeFrozenSchedule(input: unknown, assessment?: VerifiedPeriodAssessment) {
   const repairs: Repair[] = [];
   const unresolved: Unresolved[] = [];
   const conflicts: unknown[] = [];
+  const sourceRoot = object(input);
+  const root = sourceRoot ? applyVerifiedMergedSpans(sourceRoot, assessment, repairs) : null;
   if (!root || root.status === "unreadable" || !Array.isArray(root.courses) || root.courses.length > 150) {
     return { schedule: null as CanonicalSchedule | null, extraction: null as Extraction | null, repairs, unresolved: [{ index: -1, reason: "invalid or unreadable extraction root" }], conflicts };
   }
