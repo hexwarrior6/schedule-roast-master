@@ -167,7 +167,7 @@ export default function AnalysisReport({
             <div>
               <span><Flame size={13} /> 最忙的一天</span>
               <strong>{busiest.count ? busiest.label : "暂无"}</strong>
-              <small>{busiest.count ? busiest.count + " 项同时安排" : "今天先放过你"}</small>
+              <small>{busiest.count ? busiest.count + " 项安排" : "今天先放过你"}</small>
             </div>
             <div>
               <span><CalendarDays size={13} /> 上课日</span>
