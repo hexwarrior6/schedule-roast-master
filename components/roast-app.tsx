@@ -11,6 +11,7 @@ export default function RoastApp({accessCodeRequired}:{accessCodeRequired:boolea
   const [preview,setPreview] = useState("");
   const [dragging,setDragging] = useState(false);
   const [busy,setBusy] = useState(false);
+  const [progress,setProgress] = useState("正在识别课程，请保持页面打开。");
   const [preparing,setPreparing] = useState(false);
   const [error,setError] = useState("");
   const [report,setReport] = useState<Report|null>(null);
@@ -43,6 +44,30 @@ export default function RoastApp({accessCodeRequired}:{accessCodeRequired:boolea
     const controller=new AbortController();request.current=controller;
     try {
       const body=new FormData();body.append("image",file);
+      setProgress("正在提取文字与表格结构…");
+      try {
+        const ocrResponse=await fetch("/api/ocr.py?layout=1&resilient=1&topology=geometry",{
+          method:"POST",body:file,headers:code?{"x-analysis-code":code}:{},signal:controller.signal
+        });
+        const ocrResult=await ocrResponse.json().catch(()=>null);
+        if(ocrResponse.ok&&ocrResult&&Array.isArray(ocrResult.lines)&&ocrResult.grid){
+          const ocrPayload={
+            engine:ocrResult.engine,width:ocrResult.width,height:ocrResult.height,warm:ocrResult.warm,
+            loadMs:ocrResult.loadMs,ocrMs:ocrResult.ocrMs,totalMs:ocrResult.totalMs,
+            lines:ocrResult.lines,grid:ocrResult.grid
+          };
+          body.append("ocr",JSON.stringify(ocrPayload));
+          if(ocrResult.topology)body.append("topology",JSON.stringify(ocrResult.topology));
+          if(ocrResult.layoutError)body.append("ocrWarning","OCR 表格结构分析不完整，视觉模型将结合可用文字和原图识别。");
+        }else{
+          if(controller.signal.aborted)throw new Error("分析已取消。");
+          body.append("ocrWarning",ocrResult?.error||"OCR 预处理失败，已回退到视觉模型识别。");
+        }
+      }catch(e){
+        if(controller.signal.aborted)throw e;
+        body.append("ocrWarning","OCR 预处理暂不可用，已回退到视觉模型识别。");
+      }
+      setProgress("正在结合 OCR、表格结构与视觉模型识别课程…");
       const response=await fetch("/api/analyze",{method:"POST",body,headers:code?{"x-analysis-code":code}:{},signal:controller.signal});
       const result=await response.json().catch(()=>null);
       if (!response.ok) throw new Error(result?.error || "分析失败，请稍后重试。");
@@ -55,7 +80,7 @@ export default function RoastApp({accessCodeRequired}:{accessCodeRequired:boolea
       if (request.current===controller) {request.current=null;setBusy(false);}
     }
   }
-  function reset() {setReport(null);setDemo(false);setFile(null);setError("");window.scrollTo({top:0,behavior:"smooth"});}
+  function reset() {setReport(null);setDemo(false);setFile(null);setError("");setProgress("正在识别课程，请保持页面打开。");window.scrollTo({top:0,behavior:"smooth"});}
   return (
     <div className="site">
       <header className="nav shell">
@@ -92,7 +117,7 @@ export default function RoastApp({accessCodeRequired}:{accessCodeRequired:boolea
             </div>
             {accessCodeRequired&&<label className="access-label"><LockKeyhole size={15}/> 访问码<input type="password" autoComplete="off" value={code} onChange={e=>setCode(e.target.value)} placeholder="输入访问码" disabled={busy}/></label>}
             {error&&<div role="alert" className="error"><CircleAlert size={18}/><span>{error}</span></div>}
-            {busy&&<div role="status" className="progress-message"><LoaderCircle className="spin" size={17}/> AI 正在识别课程并组织吐槽，请保持页面打开。</div>}
+            {busy&&<div role="status" className="progress-message"><LoaderCircle className="spin" size={17}/> {progress}</div>}
             <div className="upload-actions">
               {busy?<button className="secondary-button" onClick={()=>request.current?.abort()}>取消分析</button>:<button className="secondary-button" disabled={preparing} onClick={()=>{setDemo(true);setReport(demoReport);window.scrollTo({top:0,behavior:"smooth"});}}>看看示例报告 <ArrowRight size={16}/></button>}
               <button className="primary-button" disabled={!file||busy||preparing||(accessCodeRequired&&!code)} onClick={analyze}>{busy?<LoaderCircle className="spin" size={19}/>:<Sparkles size={19}/>} {busy?"正在锐评…":"开始毒舌评价"} {!busy&&<ArrowRight size={18}/>}</button>
@@ -100,7 +125,7 @@ export default function RoastApp({accessCodeRequired}:{accessCodeRequired:boolea
             <p className="privacy"><LockKeyhole size={14}/> 图片会发送至 AI 服务进行识别，本站不持久化保存。请先遮挡姓名、学号等个人信息。</p>
           </section>
           <section className="feature-strip">
-            {[["01","一眼识别","多模态 AI 直接读图，不用填写课程。"],["02","八维锐评","从早八到社交时间，精准吐槽课表安排。"],["03","生存报告","统计数据、个性称号，还能保存分享。"]].map(([n,title,desc])=><div key={n}><span>{n}</span><h3>{title}</h3><p>{desc}</p></div>)}
+            {[["01","OCR + 视觉协同","OCR 先提取文字与结构，视觉模型再结合原图理解。"],["02","八维锐评","从早八到社交时间，精准吐槽课表安排。"],["03","生存报告","统计数据、个性称号，还能保存分享。"]].map(([n,title,desc])=><div key={n}><span>{n}</span><h3>{title}</h3><p>{desc}</p></div>)}
           </section>
         </>}
       </main>
