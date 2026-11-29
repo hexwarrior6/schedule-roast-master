@@ -29,16 +29,55 @@
 
 ## 2. 方法：可靠性门控的 OCR–VLM 流程
 
-![图 1｜可靠性门控的 OCR–VLM 课表解析链路](figures/fig-01-pipeline.svg)
+<div align="center">
+<img src="figures/fig-01-pipeline.svg" alt="图 1. 可靠性门控的 OCR–VLM 课表解析链路" width="92%" />
+<p><em>图 1. 可靠性门控的 OCR–VLM 课表解析链路</em></p>
+</div>
 
-| 模块 | 输入与职责 | 关键约束 |
-|---|---|---|
-| RapidOCR 3.10.0 | 输出文字、坐标框与识别分数 | 保留文字位置，不仅输出纯文本 |
-| OpenCV 几何分析 | 星期轴、节次刻度、边界与拓扑候选 | 几何候选是辅助证据，不是课程事实 |
-| 可靠性门控 | 检查星期连续性、轴方向、边界质量与候选覆盖率 | 结构不可靠时不强制映射 |
-| V22 VLM | 整图、四个重叠局部图、页底区域与 OCR 上下文 | OCR 与几何结果均作为辅助证据 |
-| B1 衍生标准化 | 整理课程字段、保留原文、记录冲突 | 不静默去重，不猜测缺失星期 |
-| 结构化课表 | 供逐周统计和评价模块使用 | 未知字段不参与需要确定值的统计 |
+<p align="center"><strong>表 1. OCR–VLM 课表解析链路的模块职责与约束</strong></p>
+<div align="center">
+<table align="center" width="100%">
+<thead>
+<tr>
+<th align="left">模块</th>
+<th align="left">输入与职责</th>
+<th align="left">关键约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">RapidOCR 3.10.0</td>
+<td align="left">输出文字、坐标框与识别分数</td>
+<td align="left">保留文字位置，不仅输出纯文本</td>
+</tr>
+<tr>
+<td align="left">OpenCV 几何分析</td>
+<td align="left">星期轴、节次刻度、边界与拓扑候选</td>
+<td align="left">几何候选是辅助证据，不是课程事实</td>
+</tr>
+<tr>
+<td align="left">可靠性门控</td>
+<td align="left">检查星期连续性、轴方向、边界质量与候选覆盖率</td>
+<td align="left">结构不可靠时不强制映射</td>
+</tr>
+<tr>
+<td align="left">V22 VLM</td>
+<td align="left">整图、四个重叠局部图、页底区域与 OCR 上下文</td>
+<td align="left">OCR 与几何结果均作为辅助证据</td>
+</tr>
+<tr>
+<td align="left">B1 衍生标准化</td>
+<td align="left">整理课程字段、保留原文、记录冲突</td>
+<td align="left">不静默去重，不猜测缺失星期</td>
+</tr>
+<tr>
+<td align="left">结构化课表</td>
+<td align="left">供逐周统计和评价模块使用</td>
+<td align="left">未知字段不参与需要确定值的统计</td>
+</tr>
+</tbody>
+</table>
+</div>
 
 结构证据通过质量检查时，V22 才使用局部结构候选；否则回退到整图与原始 OCR 上下文。本次 Round 5.2 批处理使用的视觉模型标识为 `nvidia/nemotron-3.5-super-vl:free`。V23 曾增加最多四个局部 OCR 复核区域，但没有足够证据证明额外复核能带来稳定收益，因此未作为生产必需步骤。
 
@@ -46,16 +85,48 @@
 
 ## 3. 数据集与参考标注
 
-![图 2｜Round 5.2 数据集构成](figures/fig-02-dataset.svg)
+<div align="center">
+<img src="figures/fig-02-dataset.svg" alt="图 2. Round 5.2 合成数据集构成" width="92%" />
+<p><em>图 2. Round 5.2 合成数据集构成</em></p>
+</div>
 
-| 数据项 | 数量 |
-|---|---:|
-| 合成课表图片 | 30 |
-| 开发子集 D01–D20 | 20 |
-| 留出子集 H01–H10 | 10 |
-| 课程参考记录 | 233 |
-| 开发 / 留出课程记录 | 157 / 76 |
-| 标准布局 / 转置布局 | 25 / 5 |
+<p align="center"><strong>表 2. Round 5.2 合成数据集构成</strong></p>
+<div align="center">
+<table align="center" width="100%">
+<thead>
+<tr>
+<th align="center">数据项</th>
+<th align="center">数量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">合成课表图片</td>
+<td align="center">30</td>
+</tr>
+<tr>
+<td align="center">开发子集 D01–D20</td>
+<td align="center">20</td>
+</tr>
+<tr>
+<td align="center">留出子集 H01–H10</td>
+<td align="center">10</td>
+</tr>
+<tr>
+<td align="center">课程参考记录</td>
+<td align="center">233</td>
+</tr>
+<tr>
+<td align="center">开发 / 留出课程记录</td>
+<td align="center">157 / 76</td>
+</tr>
+<tr>
+<td align="center">标准布局 / 转置布局</td>
+<td align="center">25 / 5</td>
+</tr>
+</tbody>
+</table>
+</div>
 
 所有图片均为合成数据，不包含真实课表图片。实验结果包与数据集包中的 30 张原图逐一校验一致，manifest SHA-256 校验通过 30/30。
 
@@ -71,11 +142,31 @@
 
 Round 5.2 每张图片只执行一次 V22 识别，随后将同一份原始模型输出分别送入三种策略，避免策略之间因重复调用 VLM 产生采样差异。
 
-| 策略 | 定义 |
-|---|---|
-| B0 | 当前 V22 标准化基线 |
-| B1 | 无损标准化 V2：保留原始文本、课程后缀与重复记录；缺失字段只从明确原文回填 |
-| B2 | B1 + 同星期 OCR 单元格证据校验；仅在唯一匹配时尝试补全字段 |
+<p align="center"><strong>表 3. 对照实验中的后处理策略</strong></p>
+<div align="center">
+<table align="center" width="100%">
+<thead>
+<tr>
+<th align="center">策略</th>
+<th align="left">定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">B0</td>
+<td align="left">当前 V22 标准化基线</td>
+</tr>
+<tr>
+<td align="center">B1</td>
+<td align="left">无损标准化 V2：保留原始文本、课程后缀与重复记录；缺失字段只从明确原文回填</td>
+</tr>
+<tr>
+<td align="center">B2</td>
+<td align="left">B1 + 同星期 OCR 单元格证据校验；仅在唯一匹配时尝试补全字段</td>
+</tr>
+</tbody>
+</table>
+</div>
 
 **课程事件匹配**要求课程名称、星期、节次起止全部一致；课程名比较先做 Unicode NFKC 和有限格式归一化。该指标不包含周次。周次另行比较正向周次集合、例外标记和未注明状态，避免把课程识别与周次解析混为一谈。
 
@@ -83,13 +174,48 @@ Round 5.2 每张图片只执行一次 V22 识别，随后将同一份原始模�
 
 ### 5.1 课程事件级匹配
 
-![图 3｜课程事件级 F1](figures/fig-03-event-f1.svg)
+<div align="center">
+<img src="figures/fig-03-event-f1.svg" alt="图 3. 课程事件级匹配 F1" width="92%" />
+<p><em>图 3. 课程事件级匹配 F1</em></p>
+</div>
 
-| 策略 | TP / 预测 / 参考 | Precision | Recall | F1 |
-|---|---:|---:|---:|---:|
-| B0 | 227 / 232 / 233 | 97.8% | 97.4% | **97.6%** |
-| B1 | 225 / 233 / 233 | 96.6% | 96.6% | 96.6% |
-| B2 | 225 / 233 / 233 | 96.6% | 96.6% | 96.6% |
+<p align="center"><strong>表 4. 课程事件级匹配结果</strong></p>
+<div align="center">
+<table align="center" width="100%">
+<thead>
+<tr>
+<th align="center">策略</th>
+<th align="center">TP / 预测 / 参考</th>
+<th align="center">Precision</th>
+<th align="center">Recall</th>
+<th align="center">F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">B0</td>
+<td align="center">227 / 232 / 233</td>
+<td align="center">97.8%</td>
+<td align="center">97.4%</td>
+<td align="center">**97.6%**</td>
+</tr>
+<tr>
+<td align="center">B1</td>
+<td align="center">225 / 233 / 233</td>
+<td align="center">96.6%</td>
+<td align="center">96.6%</td>
+<td align="center">96.6%</td>
+</tr>
+<tr>
+<td align="center">B2</td>
+<td align="center">225 / 233 / 233</td>
+<td align="center">96.6%</td>
+<td align="center">96.6%</td>
+<td align="center">96.6%</td>
+</tr>
+</tbody>
+</table>
+</div>
 
 B1/B2 的归一化课程名称匹配为 233/233，星期字段为 231/233，节次字段为 227/233。B1 输出课程记录数与参考记录数相同，但仍有 2 条星期错误和 6 条节次跨度错误。B0 少输出 1 条记录，但在严格事件匹配下略高于 B1。
 
@@ -97,23 +223,53 @@ B1/B2 的归一化课程名称匹配为 233/233，星期字段为 231/233，节�
 
 ### 5.2 周次：覆盖率与语义正确性
 
-![图 4｜周次字段覆盖率与语义一致率](figures/fig-04-week-quality.svg)
+<div align="center">
+<img src="figures/fig-04-week-quality.svg" alt="图 4. 周次字段覆盖率与语义一致率" width="92%" />
+<p><em>图 4. 周次字段覆盖率与语义一致率</em></p>
+</div>
 
 B1 有 218/233 条记录的周次字段非空（93.6%），B0 为 186/232（80.2%）。但 B1 对 19 条原图未明确注明周次的记录中，有 4 条填入了周次值，因此非空比例不能作为准确率。
 
 在课程事件匹配成功的记录中，周次语义完全一致率为 B0 188/227（82.8%）、B1 189/225（84.0%）。更细的单双周结果揭示了 B1 的局限：
 
-| 子指标 | B0 | B1 / B2 |
-|---|---:|---:|
-| 单双周标记一致 | 71/76（93.4%） | 52/76（68.4%） |
-| “不上”等例外标记一致 | 0/16 | 7/15 |
-| 未注明周次时保持未知 | 15/19 | 15/19 |
+<p align="center"><strong>表 5. 周次语义一致性结果</strong></p>
+<div align="center">
+<table align="center" width="100%">
+<thead>
+<tr>
+<th align="center">子指标</th>
+<th align="center">B0</th>
+<th align="center">B1 / B2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">单双周标记一致</td>
+<td align="center">71/76（93.4%）</td>
+<td align="center">52/76（68.4%）</td>
+</tr>
+<tr>
+<td align="center">“不上”等例外标记一致</td>
+<td align="center">0/16</td>
+<td align="center">7/15</td>
+</tr>
+<tr>
+<td align="center">未注明周次时保持未知</td>
+<td align="center">15/19</td>
+<td align="center">15/19</td>
+</tr>
+</tbody>
+</table>
+</div>
 
 B1 提高了周次字段覆盖，但结构化周次字段有时丢失“单周 / 双周”语义。该发现直接支持生产冻结版增加冲突保护：当结构化周次与原始课程文本不一致时，不强行选择结构化数字范围，而是将周次集合置为未知并保留可核对原文。
 
 ### 5.3 布局变化的影响
 
-![图 5｜不同布局下的课程事件级 F1](figures/fig-05-layout-gap.svg)
+<div align="center">
+<img src="figures/fig-05-layout-gap.svg" alt="图 5. 不同布局下的课程事件级 F1" width="92%" />
+<p><em>图 5. 不同布局下的课程事件级 F1</em></p>
+</div>
 
 转置布局只出现在 5 张留出图片中，共 39 条课程记录。B1 在标准布局上的 F1 为 99.0%，在转置布局上为 84.6%；B0 对应为 98.7% 和 92.3%。B1 的 6 条节次跨度错误全部出现在转置布局样本中，另有 2 条星期错误发生在其他样本。
 
@@ -121,7 +277,10 @@ B1 提高了周次字段覆盖，但结构化周次字段有时丢失“单周 /
 
 ### 5.4 B2 的证据补全收益
 
-![图 6｜B2 字段证据校验诊断](figures/fig-06-b2-diagnostics.svg)
+<div align="center">
+<img src="figures/fig-06-b2-diagnostics.svg" alt="图 6. B2 字段证据校验诊断" width="92%" />
+<p><em>图 6. B2 字段证据校验诊断</em></p>
+</div>
 
 B2 使用 231 个证据单元格，累计产生 62 处字段冲突和 22 条无法唯一匹配的证据关联，但成功结构变更为 0。B1 与 B2 的课程数组在 30/30 张图片上完全一致。
 
@@ -129,7 +288,10 @@ B2 使用 231 个证据单元格，累计产生 62 处字段冲突和 22 条无�
 
 ### 5.5 运行成本观察
 
-![图 7｜单次处理耗时摘要](figures/fig-07-performance.svg)
+<div align="center">
+<img src="figures/fig-07-performance.svg" alt="图 7. 单次处理耗时摘要" width="92%" />
+<p><em>图 7. 单次处理耗时摘要</em></p>
+</div>
 
 30 张图片各执行一次 VLM 调用，共计 337,164 输入 Token 和 32,788 输出 Token。RapidOCR 耗时中位数为 4.66 s（均值 4.68 s）；VLM 调用耗时中位数为 9.32 s（均值 11.08 s）。OCR 计时来自 warm 运行记录，VLM 耗时受网络和供应商服务波动影响，不构成 SLA 或冷启动性能保证。
 
