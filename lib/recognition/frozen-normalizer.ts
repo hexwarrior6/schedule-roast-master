@@ -130,10 +130,11 @@ function applyVerifiedMergedSpans(root: Raw, assessment: VerifiedPeriodAssessmen
 
     const cells = assessment.cells.filter(cell => {
       const periods = cell.periods;
-      if (cell.day !== day || cell.spanConflict || periods.length < 2 ||
-          !compactCourseText(cell.text).includes(normalizedName)) return false;
-      if (!periods.every((n, i) => i === 0 || n === periods[i - 1] + 1)) return false;
-      return !hints.length || hints.some(hint => periodHintMatchesCell(hint, periods));
+      if (cell.day !== day || !compactCourseText(cell.text).includes(normalizedName)) return false;
+      // Unknown or single-period cells still count as possible matches. They
+      // cannot justify a span repair, but must prevent a false unique match.
+      if (!periods.length || !hints.length) return true;
+      return hints.some(hint => periodHintMatchesCell(hint, periods));
     });
 
     const eligible = !sourcePeriods.explicit &&
@@ -161,7 +162,12 @@ function applyVerifiedMergedSpans(root: Raw, assessment: VerifiedPeriodAssessmen
     if (!entry?.eligible || entry.cells.length !== 1 ||
         cellOwners.get(entry.cells[0].id)?.size !== 1) return value;
 
-    const periods = entry.cells[0].periods;
+    const cell = entry.cells[0];
+    const periods = cell.periods;
+    if (cell.spanConflict || periods.length < 2 ||
+        !periods.every((period, periodIndex) => periodIndex === 0 || period === periods[periodIndex - 1] + 1)) {
+      return value;
+    }
     const timeLabel = "第" + periods[0] + "-" + periods[periods.length - 1] + "节";
     if (entry.suppliedLabel === timeLabel) return value;
 
