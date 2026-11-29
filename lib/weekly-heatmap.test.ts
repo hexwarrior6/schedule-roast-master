@@ -33,6 +33,20 @@ function schedule(courses: PlotCourse[], termWeeks: number | null = 4): Canonica
 }
 
 describe("weekly heatmap", () => {
+  it("shows one merged course in every covered period without duplicating the course record", () => {
+    const scheduleWithMergedCourse = schedule([
+      course("monday-obgyn", "妇产科学", 1, 1, 2, [1, 2, 3, 4]),
+    ]);
+    const model = buildWeeklyHeatmap(scheduleWithMergedCourse);
+    const first = model.cells.find(cell => cell.day === 1 && cell.rowKey === "period-1");
+    const second = model.cells.find(cell => cell.day === 1 && cell.rowKey === "period-2");
+    expect(scheduleWithMergedCourse.courses).toHaveLength(1);
+    expect(first?.courses.map(item => item.name)).toEqual(["妇产科学"]);
+    expect(second?.courses.map(item => item.name)).toEqual(["妇产科学"]);
+    expect(first?.courseCount).toBe(1);
+    expect(second?.courseCount).toBe(1);
+  });
+
   it("shows course points while heat intensity counts same-week overlap only", () => {
     const model = buildWeeklyHeatmap(schedule([
       course("a", "单周课", 1, 1, 1, [1]),
