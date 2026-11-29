@@ -1,4 +1,5 @@
 import type { Course } from "./schema";
+import { parsePeriods } from "./timetable";
 
 export const weekdays = ["周一","周二","周三","周四","周五","周六","周日"];
 export function minutes(value: string) {
@@ -15,7 +16,7 @@ export function analyzeCourses(courses: Course[]) {
   const timed = visible.filter(c => c.start !== null);
   return {
     visibleCount: visible.length,
-    earlyCount: timed.length ? timed.filter(c=>minutes(c.start!) < 9*60).length : null,
+    earlyCount: visible.filter(c=>c.start !== null ? minutes(c.start) < 9*60 : (parsePeriods(c.timeLabel)?.[0] ?? 99) <= 2).length,
     timedCount: timed.length,
     activeDays: days.filter(d=>d.count>0).length,
     days,
