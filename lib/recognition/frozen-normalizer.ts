@@ -63,14 +63,14 @@ type VerifiedPeriodAssessment = {
 };
 
 const compactCourseText = (value: string) => value.normalize("NFKC").toLowerCase()
-  .replace(/[\\s、，,；;。:：]/g, "")
+  .replace(/[\s、，,；;。:：]/g, "")
   .replace(/[–—−~～至]/g, "-");
 
 function sourceSlotPeriod(value: string | null): [number, number] | null {
   if (!value) return null;
   const parsed = parsePeriods(canonicalPeriod(value) ?? value);
   if (parsed) return parsed;
-  const match = value.normalize("NFKC").trim().match(/^(?:第)?(\\d{1,2})$/);
+  const match = value.normalize("NFKC").trim().match(/^(?:第)?(\d{1,2})$/);
   const period = match ? Number(match[1]) : 0;
   return period >= 1 && period <= 30 ? [period, period] : null;
 }
