@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { ArrowLeft, CalendarDays, Download, Flame, Sparkles } from "lucide-react";
 import { toPng } from "html-to-image";
-import { analyzeCourses } from "@/lib/analyzer";
+import { scoreTimetable } from "@/lib/score";
 import { dimensions, type Report } from "@/lib/schema";
 
 const weekdayLetters = "一二三四五六日";
@@ -20,7 +20,7 @@ export default function AnalysisReport({
   const poster = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
-  const data = analyzeCourses(report.courses);
+  const data = scoreTimetable(report.schedule);
   const score = report.score ?? 50;
   const level = score >= 85
     ? "摸鱼预备役"
@@ -31,9 +31,9 @@ export default function AnalysisReport({
         : score >= 40
           ? "地狱开局"
           : "人类极限挑战";
-  const busiest = data.days.reduce(
+  const busiest = data.daily.reduce(
     (best, day) => day.count > best.count ? day : best,
-    data.days[0]
+    data.daily[0]
   );
   const highlights = [...report.reviews]
     .sort((a, b) => (a.score ?? 50) - (b.score ?? 50))
@@ -110,17 +110,17 @@ export default function AnalysisReport({
           <div className="roast-stats">
             <div>
               <span>早起暴击</span>
-              <strong>{data.earlyCount}</strong>
+              <strong>{data.highlights.earlyCount}</strong>
               <small>次</small>
             </div>
             <div>
               <span>最忙的一天</span>
-              <strong>{busiest.count ? busiest.day : "暂无"}</strong>
+              <strong>{busiest.count ? busiest.label : "暂无"}</strong>
               <small>{busiest.count ? busiest.count + " 项安排" : "今天先放过你"}</small>
             </div>
             <div>
               <span>上课日</span>
-              <strong>{data.activeDays}</strong>
+              <strong>{data.highlights.activeDays}</strong>
               <small>天 / 7 天</small>
             </div>
           </div>
@@ -140,7 +140,7 @@ export default function AnalysisReport({
             <p>哪天是副本，哪天能喘口气，一眼看懂。</p>
           </div>
           <div className="roast-week-grid">
-            {data.days.map((day, index) => {
+            {data.daily.map((day, index) => {
               const mood = day.count === 0
                 ? "roast-mood-free"
                 : day.count === 1
