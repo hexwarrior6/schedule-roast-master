@@ -209,7 +209,15 @@ describe("frozen lossless normalizer", () => {
     expect(result.schedule?.courses[0].timeLabel).toBe("第1节");
     expect(result.schedule?.courses[1].name).toBe("高等数学");
     expect(result.schedule?.courses[1].timeLabel).toBe("第1-2节");
-    expect(result.repairs).toHaveLength(0);
+    expect(result.repairs).toEqual([
+      expect.objectContaining({
+        index: 1,
+        field: "name",
+        after: "高等数学",
+        source: "rawText fallback",
+      }),
+    ]);
+    expect(result.repairs.some(repair => repair.source === "verified merged-cell geometry")).toBe(false);
   });
 
   it("withholds parity conflicts rather than treating them as all weeks", () => {
