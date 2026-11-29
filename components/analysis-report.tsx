@@ -239,7 +239,7 @@ export default function AnalysisReport({
                       title={title}
                       aria-label={title}
                     >
-                      <span className="roast-map-points">
+                      <span className="roast-map-points roast-map-points-full" aria-hidden="true">
                         {cell?.courses.slice(0, 3).map(course => (
                           <i
                             key={course.id}
@@ -248,6 +248,14 @@ export default function AnalysisReport({
                         ))}
                         {(cell?.courses.length ?? 0) > 3 && (
                           <small>+{(cell?.courses.length ?? 0) - 3}</small>
+                        )}
+                      </span>
+                      <span className="roast-map-points roast-map-points-compact" aria-hidden="true">
+                        {cell?.courses[0] && (
+                          <i className={"roast-map-point point-" + courseTone(cell.courses[0].name)} />
+                        )}
+                        {(cell?.courses.length ?? 0) > 1 && (
+                          <small>+{(cell?.courses.length ?? 0) - 1}</small>
                         )}
                       </span>
                       {heat > 0 && <b>{heat}</b>}
