@@ -13,6 +13,25 @@ describe("娱乐性评分与事实摘要",()=>{
     expect(r.maxPeriods).toBe(10);
     expect(r.metrics.early.score).toEqual(expect.any(Number));
   });
+
+  it("按同一周内并发安排计算最忙日，不累计不同周的课程记录",()=>{
+    const monday=Array.from({length:6},(_,i)=>c("周一课程"+(i+1),1,"第1节","第"+(i+1)+"周"));
+    const tuesday=[c("周二课程A",2,"第1节","1-19周"),c("周二课程B",2,"第2节","1-19周")];
+    const r=scoreTimetable(buildTimetable(fixture([...monday,...tuesday])));
+    expect(r.daily.find(d=>d.day===1)?.count).toBe(1);
+    expect(r.daily.find(d=>d.day===2)?.count).toBe(2);
+    expect(r.highlights.busiestDay).toBe("周二");
+    expect(r.highlights.busiestDayCount).toBe(2);
+  });
+  it("周次未知时才用当天记录数作为负载估算",()=>{
+    const r=scoreTimetable(buildTimetable(fixture([
+      c("周一未知课程A",1,"第1节",null),
+      c("周一未知课程B",1,"第2节",null),
+      c("周二未知课程",2,"第1节",null),
+    ])));
+    expect(r.daily.find(d=>d.day===1)?.count).toBe(2);
+    expect(r.daily.find(d=>d.day===2)?.count).toBe(1);
+  });
   it("缺失周末覆盖时仍给出娱乐性估算",()=>{
     const x=fixture([c("A",1,"第1-2节",null)]);
     x.coverage[6].visibility="not_shown";
