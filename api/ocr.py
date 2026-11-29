@@ -36,6 +36,9 @@ class handler(BaseHTTPRequestHandler):
             ATTEMPTS[ip]=(count+1,until)
         return True
     def do_GET(self):
+        # Synthetic smoke tests and the learned table-model path are preview-only.
+        if os.getenv("VERCEL_ENV")=="production":
+            self.respond(404,{"error":"Not found"});return
         if not self.allowed():return
         try:
             if parse_qs(urlparse(self.path).query).get("topology")==["1"]:
@@ -59,6 +62,10 @@ class handler(BaseHTTPRequestHandler):
             except (ValueError,OSError):
                 self.respond(400,{"error":"Invalid or oversized image"});return
             params=parse_qs(urlparse(self.path).query)
+            # Production serves only the bounded OCR + OpenCV geometry path used by the UI.
+            # Preview-only crop refinement and RapidTable model loading stay unavailable.
+            if os.getenv("VERCEL_ENV")=="production" and (params.get("topology")!=["geometry"] or "regions" in params):
+                self.respond(404,{"error":"Not found"});return
             if "regions" in params:
                 try:
                     regions=json.loads(params["regions"][0])
