@@ -1,6 +1,8 @@
 # 课表毒舌评价师 · Schedule Roast Master
 
-上传一张大学课表截图，结合传统 OCR、表格几何结构分析与视觉语言模型识别课程，生成八维锐评与学期生存报告。\n\n**识别方案研究记录：** [中文研究报告](docs/ocr-research-report-zh.md)
+上传一张大学课表截图，结合传统 OCR、表格几何结构分析与视觉语言模型识别课程，生成八维锐评与学期生存报告。
+
+**识别方案研究记录：** [中文研究报告](docs/ocr-research-report-zh.md)
 
 ## 功能
 
@@ -69,9 +71,11 @@ Next.js App Router · TypeScript · React · Tailwind CSS · Lucide · OpenAI SD
 
 ## 目录
 
-- app/：页面、全局样式、POST /api/analyze
+- app/：页面与 POST /api/analyze
+- api/ocr.py、ocr_lab/：RapidOCR、OpenCV 布局和几何拓扑预处理
 - components/：上传和报告界面
-- lib/：提示词、数据结构、统计、图片处理及测试
+- lib/：V22 识别流程、无损标准化、提示词、数据结构、统计及测试
+- docs/：中文 OCR 研究报告
 
 历史 Vue/Vite 版本与原始 Prompt 保留在 Git 历史中。本次仅保留图片导入，不实现 WakeUp、PDF、ICS、账号或课表管理。
 
