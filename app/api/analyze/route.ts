@@ -8,9 +8,10 @@ import { buildReport } from "@/lib/report";
 import { resolveAIConfig, completionLimit, providerOptions } from "@/lib/ai-config";
 import { detectedImageType, MAX_IMAGE_BYTES } from "@/lib/image";
 import { ocrSchema } from "@/lib/recognition/types";
+import { bundleSchema, layoutSchema, type Layout } from "@/lib/recognition/round4-types";
 import { topologySchema, type OCR, type Topology } from "@/lib/recognition/round5-types";
 import { normalizeFrozenSchedule } from "@/lib/recognition/frozen-normalizer";
-import { runFrozenV18 } from "@/lib/recognition/frozen-v18";
+import { runFrozenV22 } from "@/lib/recognition/frozen-v22";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -85,6 +86,7 @@ export async function POST(request: Request) {
   }
 
   let ocr: OCR | null = null;
+  let layout: Layout | null = null;
   let topology: Topology | null = null;
   try {
     const rawOcr = readJson(form, "ocr", 600_000);
@@ -92,6 +94,24 @@ export async function POST(request: Request) {
   } catch {
     warnings.push("OCR 结果未通过结构校验，已忽略辅助文本并回退到原图识别。");
     ocr = null;
+  }
+
+  try {
+    const rawLayout = readJson(form, "layout", 350_000);
+    if (rawLayout !== null) {
+      if (ocr) {
+        const parsed = bundleSchema.safeParse({ ocr, layout: rawLayout });
+        if (parsed.success) layout = parsed.data.layout;
+        else warnings.push("OCR 布局未通过结构校验，已回退到全图上下文。");
+      } else {
+        const parsed = layoutSchema.safeParse(rawLayout);
+        if (parsed.success) layout = parsed.data;
+        else warnings.push("OCR 布局未通过结构校验，已回退到全图上下文。");
+      }
+    }
+  } catch {
+    layout = null;
+    warnings.push("OCR 布局无法安全使用，已回退到全图上下文。");
   }
 
   try {
@@ -125,7 +145,7 @@ export async function POST(request: Request) {
   let stage = "OCR 与视觉联合识别";
   const deadline = Date.now() + 108_000;
   try {
-    const recognized = await runFrozenV18(bytes, ocr, topology, request);
+    const recognized = await runFrozenV22(bytes, ocr, layout, topology, request);
     if (recognized.finishReason !== "stop" || !recognized.rawModelOutput ||
         typeof recognized.rawModelOutput !== "object" || Array.isArray(recognized.rawModelOutput)) {
       const reason = recognized.finishReason;
@@ -156,10 +176,11 @@ export async function POST(request: Request) {
     }
 
     const extraction = normalized.extraction;
-    if (!recognized.geometryAvailable) {
-      warnings.push("未获得足够可靠的单元格边界证据，已由视觉模型结合 OCR 文本和原图判断；请核对星期定位。");
+    if (!recognized.structuredEvidenceAvailable) {
+      warnings.push("未获得足够可靠的星期与单元格结构证据，已回退到整图和 OCR 上下文；请核对星期定位。");
       extraction.confidence = "low";
     }
+    warnings.push(...recognized.warnings);
     if (Math.min(recognized.imageWidth, recognized.imageHeight) < 600) {
       warnings.push("原图分辨率较低，局部放大不能恢复缺失的文字细节，请核对课程名称和节次。");
       if (extraction.confidence === "high") extraction.confidence = "medium";
