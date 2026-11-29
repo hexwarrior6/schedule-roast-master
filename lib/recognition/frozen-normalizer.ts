@@ -75,50 +75,94 @@ function sourceSlotPeriod(value: string | null): [number, number] | null {
   return period >= 1 && period <= 30 ? [period, period] : null;
 }
 
+function rawPeriodEvidence(value: string | null): {
+  explicit: boolean;
+  periods: [number, number][];
+} {
+  if (!value) return { explicit: false, periods: [] };
+  // Accept period mentions wherever they occur in the literal source text,
+  // not only the common /(第1-2节) delimiter form.
+  const matches = [...value.normalize("NFKC").matchAll(
+    /(?:第\s*)?([一二三四五六七八九十\d]{1,2})(?:\s*[-–—~至]\s*(?:第\s*)?([一二三四五六七八九十\d]{1,2}))?\s*节/g
+  )];
+  const periods = matches.flatMap(match => {
+    const normalized = canonicalPeriod(match[0]) ?? match[0];
+    const parsed = parsePeriods(normalized);
+    return parsed ? [parsed] : [];
+  });
+  return { explicit: matches.length > 0, periods };
+}
+
+function periodHintMatchesCell(hint: [number, number], periods: number[]): boolean {
+  if (!periods.length) return false;
+  const first = periods[0];
+  const last = periods[periods.length - 1];
+  return hint[0] === hint[1]
+    ? hint[0] >= first && hint[0] <= last
+    : hint[0] === first && hint[1] === last;
+}
+
 function applyVerifiedMergedSpans(root: Raw, assessment: VerifiedPeriodAssessment | undefined, repairs: Repair[]): Raw {
   if (assessment?.route !== "structured" || !Array.isArray(root.courses)) return root;
 
+  // Build geometric matches for every recognizable record first. Records that
+  // are not eligible for repair must still count as owners of their physical cell.
   const entries = root.courses.map(value => {
     const row = object(value);
     if (!row) return null;
     const name = text(row.name, 100) ?? "";
     const normalizedName = compactCourseText(name);
     const day = dayNumber(row.day);
+    if (normalizedName.length < 2 || day === null) return null;
+
     const rawText = text(row.rawText, 300);
+    const sourcePeriods = rawPeriodEvidence(rawText);
     const suppliedLabel = text(row.timeLabel, 80);
-    const period = suppliedLabel ? parsePeriods(canonicalPeriod(suppliedLabel) ?? suppliedLabel) : null;
+    const suppliedPeriod = suppliedLabel
+      ? parsePeriods(canonicalPeriod(suppliedLabel) ?? suppliedLabel)
+      : null;
+    const slotPeriod = sourceSlotPeriod(text(row.sourceSlotLabel, 64));
+    const hints = [
+      ...(suppliedPeriod ? [suppliedPeriod] : []),
+      ...sourcePeriods.periods,
+      ...(slotPeriod ? [slotPeriod] : []),
+    ];
 
-    // Literal source periods remain authoritative; geometry only repairs an omitted
-    // or single-start-period label, never a stated range or an ambiguous label.
-    if (normalizedName.length < 2 || day === null || excerpt(rawText).period ||
-        (suppliedLabel && !period) || (period && period[0] !== period[1])) return null;
-
-    const hint = period ?? sourceSlotPeriod(text(row.sourceSlotLabel, 64));
     const cells = assessment.cells.filter(cell => {
       const periods = cell.periods;
       if (cell.day !== day || cell.spanConflict || periods.length < 2 ||
           !compactCourseText(cell.text).includes(normalizedName)) return false;
       if (!periods.every((n, i) => i === 0 || n === periods[i - 1] + 1)) return false;
-      return !hint || (hint[0] === hint[1]
-        ? hint[0] >= periods[0] && hint[0] <= periods[periods.length - 1]
-        : hint[0] === periods[0] && hint[1] === periods[periods.length - 1]);
+      return !hints.length || hints.some(hint => periodHintMatchesCell(hint, periods));
     });
-    return { row, name: normalizedName, suppliedLabel, cells };
+
+    const eligible = !sourcePeriods.explicit &&
+      (!suppliedLabel || (!!suppliedPeriod && suppliedPeriod[0] === suppliedPeriod[1]));
+
+    return { row, name: normalizedName, suppliedLabel, cells, eligible };
   });
 
-  // Require a one-to-one course-to-cell match. Repeated names or multiple
-  // records in the same physical cell are deliberately left unchanged.
-  const cellOwners = new Map<string, number>();
-  for (const entry of entries) if (entry) for (const cell of entry.cells) {
-    cellOwners.set(cell.id, (cellOwners.get(cell.id) ?? 0) + 1);
+  // Count all records that can refer to a cell, including rows with explicit
+  // periods or an already complete range. This prevents partial repairs when
+  // one merged visual block contains multiple week-specific arrangements.
+  const cellOwners = new Map<string, Set<number>>();
+  for (const [index, entry] of entries.entries()) {
+    if (!entry) continue;
+    for (const cell of entry.cells) {
+      const owners = cellOwners.get(cell.id) ?? new Set<number>();
+      owners.add(index);
+      cellOwners.set(cell.id, owners);
+    }
   }
 
   let changed = false;
   const courses = root.courses.map((value, index) => {
     const entry = entries[index];
-    if (!entry || entry.cells.length !== 1 || cellOwners.get(entry.cells[0].id) !== 1) return value;
+    if (!entry?.eligible || entry.cells.length !== 1 ||
+        cellOwners.get(entry.cells[0].id)?.size !== 1) return value;
+
     const periods = entry.cells[0].periods;
-    const timeLabel = `第${periods[0]}-${periods[periods.length - 1]}节`;
+    const timeLabel = "第" + periods[0] + "-" + periods[periods.length - 1] + "节";
     if (entry.suppliedLabel === timeLabel) return value;
 
     repairs.push({
