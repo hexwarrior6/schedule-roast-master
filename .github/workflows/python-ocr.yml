@@ -1,8 +1,8 @@
-name: OCR experiment
+name: Python OCR checks
 on:
   pull_request:
   push:
-    branches: [main, experiment/ocr]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
