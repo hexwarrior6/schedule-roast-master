@@ -20,7 +20,15 @@ export default function AnalysisReport({
   const poster = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
-  const data = scoreTimetable(report.schedule);
+  const scored = report.schedule ? scoreTimetable(report.schedule) : null;
+  const fallback = scored ? null : analyzeCourses(report.courses);
+  const daily = scored?.daily ?? fallback!.days.map((day, index) => ({
+    day: index + 1,
+    label: day.day,
+    count: day.count,
+  }));
+  const earlyCount = scored?.highlights.earlyCount ?? fallback!.earlyCount;
+  const activeDays = scored?.highlights.activeDays ?? fallback!.activeDays;
   const score = report.score ?? 50;
   const level = score >= 85
     ? "摸鱼预备役"
@@ -31,9 +39,9 @@ export default function AnalysisReport({
         : score >= 40
           ? "地狱开局"
           : "人类极限挑战";
-  const busiest = data.daily.reduce(
+  const busiest = daily.reduce(
     (best, day) => day.count > best.count ? day : best,
-    data.daily[0]
+    daily[0]
   );
   const highlights = [...report.reviews]
     .sort((a, b) => (a.score ?? 50) - (b.score ?? 50))
@@ -110,7 +118,7 @@ export default function AnalysisReport({
           <div className="roast-stats">
             <div>
               <span>早起暴击</span>
-              <strong>{data.highlights.earlyCount}</strong>
+              <strong>{earlyCount}</strong>
               <small>次</small>
             </div>
             <div>
@@ -120,7 +128,7 @@ export default function AnalysisReport({
             </div>
             <div>
               <span>上课日</span>
-              <strong>{data.highlights.activeDays}</strong>
+              <strong>{activeDays}</strong>
               <small>天 / 7 天</small>
             </div>
           </div>
@@ -140,7 +148,7 @@ export default function AnalysisReport({
             <p>哪天是副本，哪天能喘口气，一眼看懂。</p>
           </div>
           <div className="roast-week-grid">
-            {data.daily.map((day, index) => {
+            {daily.map((day, index) => {
               const mood = day.count === 0
                 ? "roast-mood-free"
                 : day.count === 1
