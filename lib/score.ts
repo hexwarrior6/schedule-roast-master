@@ -14,10 +14,20 @@ export function scoreTimetable(schedule: CanonicalSchedule) {
   const courses = schedule.courses;
   const total = Math.max(1, courses.length);
   const distinctCourseNames = new Set(courses.map(course => course.name)).size;
-  const daily = Array.from({ length: 7 }, (_, index) => ({
-    day: index + 1, label: dayName(index + 1),
-    count: courses.filter(course => course.day === index + 1).length,
-  }));
+  const weeklyPeakForDay = (day: number) => Math.max(
+    0,
+    ...summary.weekly.map(week => week.days.find(item => item.day === day)?.occurrences ?? 0)
+  );
+  const unknownWeekCountForDay = (day: number) =>
+    courses.filter(course => course.day === day && course.weekNumbers === null).length;
+  const daily = Array.from({ length: 7 }, (_, index) => {
+    const day = index + 1;
+    // Known week ranges are expanded into actual per-week occurrences.
+    // Unknown-week rows remain a separate estimate; do not assume they overlap
+    // with every known course on that weekday.
+    const count = Math.max(weeklyPeakForDay(day), unknownWeekCountForDay(day));
+    return { day, label: dayName(day), count };
+  });
   const activeDays = daily.filter(day => day.count > 0);
   const busiest = daily.reduce((best, day) => day.count > best.count ? day : best, daily[0]);
   const maxDaily = busiest.count;
@@ -60,7 +70,14 @@ export function scoreTimetable(schedule: CanonicalSchedule) {
     occupiedByDay.set(course.day, periods);
   }
   const maxPeriods = Math.max(0, ...[...occupiedByDay.values()].map(periods => periods.size));
-  const weekendRecords = courses.filter(course => course.day >= 6).length;
+  const knownWeekendPeak = Math.max(
+    0,
+    ...summary.weekly.map(week =>
+      week.days.filter(day => day.day >= 6).reduce((sum, day) => sum + day.occurrences, 0)
+    )
+  );
+  const unknownWeekendCount = courses.filter(course => course.day >= 6 && course.weekNumbers === null).length;
+  const weekendCount = Math.max(knownWeekendPeak, unknownWeekendCount);
   const weekendWeeks = activeWeeks.filter(week => week.days.some(day => day.day >= 6 && day.occurrences > 0)).map(week => week.week);
 
   const weeksScore = clamp(100 - 60 * irregularCount / total);
@@ -73,7 +90,7 @@ export function scoreTimetable(schedule: CanonicalSchedule) {
   const workloadScore = activeWeeks.length >= 2
     ? clamp(100 - 70 * (peakWeeklyCount - lightWeeklyCount) / Math.max(1, peakWeeklyCount))
     : clamp(92 - 10 * Math.max(0, maxDaily - 2));
-  const socialScore = clamp(100 - 18 * weekendRecords);
+  const socialScore = clamp(100 - 18 * weekendCount);
   const happinessScore = clamp((weeksScore + earlyScore + distributionScore + enduranceScore + memoryScore + workloadScore + socialScore) / 7);
 
   const metrics: Record<Key, Metric> = {
@@ -113,8 +130,8 @@ export function scoreTimetable(schedule: CanonicalSchedule) {
     },
     social: {
       score: socialScore,
-      fact: weekendRecords
-        ? "周末也出现了 " + weekendRecords + " 条课程安排，私人时间需要申请安保。"
+      fact: weekendCount
+        ? "周末也出现了 " + weekendCount + " 条课程安排，私人时间需要申请安保。"
         : "暂时没看到周末课程，先把这块自由时间锁起来。",
     },
     happiness: {
@@ -127,13 +144,13 @@ export function scoreTimetable(schedule: CanonicalSchedule) {
   const advice = [
     ...(earlyCount ? ["早八前一晚别开新副本，先把睡眠存档。"] : []),
     ...(maxDaily ? ["把 " + busiest.label + " 当成本周主线任务日，别再往里面塞支线。"] : []),
-    ...(weekendRecords ? ["周末课程提前安排，给自己的私人时间加一道防火墙。"] : []),
+    ...(weekendCount ? ["周末课程提前安排，给自己的私人时间加一道防火墙。"] : []),
     "空档不是待办事项，给自己留一点合法摸鱼时间。",
   ].slice(0, 4);
   const reportSummary = [
     earlyCount ? "早起暴击 " + earlyCount + " 次，闹钟已经提前进入全职状态。" : "早起暴击暂时不多，闹钟今天先不用加班。",
     maxDaily ? busiest.label + " 是本学期最挤的一天，建议做好赶场和补血准备。" : "",
-    weekendRecords ? "周末也有课程来蹭时间，你的私人生活需要一点安保。" : "周末看起来还有机会留给自己。",
+    weekendCount ? "周末也有课程来蹭时间，你的私人生活需要一点安保。" : "周末看起来还有机会留给自己。",
   ].filter(Boolean).join(" ");
 
   const shownEmpty = schedule.coverage.filter(day => day.visibility === "shown" && day.count === 0).map(day => dayName(day.day));
@@ -144,15 +161,16 @@ export function scoreTimetable(schedule: CanonicalSchedule) {
     tags: [
       earlyCount ? "早八追杀令" : "闹钟友好型",
       longestRun >= 4 ? "连堂耐力赛" : "节次拼图",
-      weekendRecords ? "周末也上班" : "周末保护协会",
+      weekendCount ? "周末也上班" : "周末保护协会",
       happinessScore < 50 ? "生存挑战" : "尚能苟住",
     ],
     advice, partial: !summary.complete, quality, peakWeeks, maxRun: longestRun,
     maxPeriods, weekendWeeks, shownEmpty, unknownDays,
+    daily,
     highlights: {
       courseCount: courses.length, distinctCourseNames, activeDays: activeDays.length,
       earlyCount, earlyDays, busiestDay: maxDaily ? busiest.label : null,
-      busiestDayCount: maxDaily, weekendRecords, irregularCount, longestRun,
+      busiestDayCount: maxDaily, weekendCount, irregularCount, longestRun,
       peakWeeklyCount, lightWeeklyCount,
     },
   };
