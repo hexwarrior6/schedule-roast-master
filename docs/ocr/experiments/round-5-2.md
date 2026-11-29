@@ -34,3 +34,10 @@ The result ZIP includes original/effective images, OCR, layout, topology, raw VL
 ## Runtime
 
 The OCR endpoint is the existing preview-only Python RapidOCR endpoint. The VLM call is the existing preview-only Node.js V22 endpoint. Images and results remain in browser memory during the run; no server-side file persistence is introduced.
+
+
+## 后验视觉参考标注（2026-11-29）
+
+原始 Round 5.2 实验包未包含人工 Ground Truth。随后基于 30 张原始合成课表 PNG 图片制作了 233 条 AI 视觉参考标注，并对照 B0/B1/B2 结果进行了后验评估。标注由 ChatGPT 生成，未经过独立人工复核；由于标注发生在模型输出生成后，不能将留出子集称为盲测或独立人工测试集。
+
+标注协议、CSV/JSON、逐样本统计和评估口径见 [annotations/](../annotations/)；完整结论见 [研究报告](../research-report-zh.md)。

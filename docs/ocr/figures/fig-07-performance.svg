@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520">
+ <rect width="1200" height="520" fill="#FFFFFF"/>
+ <text x="54" y="54" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="27" font-weight="700" fill="#14243A">图 7｜单次处理耗时分布摘要</text>
+ <text x="54" y="84" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="15" fill="#64748B">30 张图片、每张一次 VLM 调用；计时为实验导出包记录值。</text>
+<text x="110" y="165" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#14243A">RapidOCR</text>
+<rect x="110" y="205" width="177.08" height="34" rx="6" fill="#3478C8"/>
+<text x="299.08000000000004" y="229" font-family="Arial,sans-serif" font-size="15" fill="#14243A">median 4.66 s</text>
+<rect x="110" y="265" width="177.83999999999997" height="22" rx="5" fill="#3478C8" opacity="0.42"/>
+<text x="299.84" y="282" font-family="Arial,sans-serif" font-size="14" fill="#64748B">mean 4.68 s</text><text x="470" y="165" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#14243A">VLM 调用</text>
+<rect x="470" y="205" width="354.16" height="34" rx="6" fill="#18A999"/>
+<text x="836.1600000000001" y="229" font-family="Arial,sans-serif" font-size="15" fill="#14243A">median 9.32 s</text>
+<rect x="470" y="265" width="421.04" height="22" rx="5" fill="#18A999" opacity="0.42"/>
+<text x="903.04" y="282" font-family="Arial,sans-serif" font-size="14" fill="#64748B">mean 11.08 s</text>
+<text x="110" y="370" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="15" fill="#64748B">30 次 VLM 调用｜337,164 输入 Token｜32,788 输出 Token</text>
+<text x="110" y="405" font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="13" fill="#64748B">OCR 记录为 warm 状态；VLM 耗时受服务端排队与网络影响，不代表冷启动或 SLA。</text>
+</svg>

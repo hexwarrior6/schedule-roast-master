@@ -1,6 +1,6 @@
 # OCR 研究文档
 
-本目录集中保存课表识别研究的冻结方案、中文研究报告和分轮实验记录。实验记录保留各轮当时的设计与结论；并非所有实验分支都进入了生产流程。
+本目录集中保存课表识别研究报告、生产冻结方案、分轮实验记录、参考标注与图表。实验记录保留各轮当时的设计与结论；并非所有实验分支都进入生产流程。
 
 ## 当前生产冻结方案
 
@@ -12,8 +12,13 @@
 
 ## 文档入口
 
-- [中文 OCR 研究报告](research-report-zh.md)：研究背景、技术路线、实验设置、Round 5.2 结果、限制与结论。
-- [分轮实验记录](experiments/)：保留各轮实验的具体方法、测试流程和边界条件。
+- [图表化中文研究报告](research-report-zh.md)：方法架构、数据集、参考标注、课程事件级评估、周次语义与工程结论。
+- [分轮实验记录](experiments/)：各轮实验的具体方法、测试流程和边界条件。
+- [Round 5.2 参考标注集](annotations/)：CSV / JSON 标注、标注协议、评估结果与逐样本统计。
+
+## 参考标注说明
+
+Round 5.2 原始实验包没有人工 Ground Truth。2026-11-29 根据原始合成课表图片制作了 233 条 AI 视觉参考标注。标注未经独立人工复核，且在模型输出生成后制作；不得将其描述为人工金标准或盲测标签。具体协议和评估限制见 [annotation-protocol.md](annotations/annotation-protocol.md)。
 
 ## 分轮实验记录
 
@@ -34,4 +39,6 @@
 - `lib/recognition/frozen-v22.ts`：生产冻结的 V22 识别入口。
 - `lib/recognition/frozen-normalizer.ts`：生产冻结的冲突感知标准化。
 - `lib/recognition/frozen-normalizer.test.ts`：生产标准化回归测试。
-- `lib/recognition/round51.ts`：V22/V23 可靠性评估（生产冻结流程使用 V22）。\n- `research/recognition-lab/algorithms/`：Round 5 与 Round 5.2 的非生产实验算法。\n- `research/recognition-lab/`：历史实验页面和 API 源码，已从正式 Next.js 路由中移出。
+- `lib/recognition/round51.ts`：V22/V23 可靠性评估（生产冻结流程使用 V22）。
+- `research/recognition-lab/algorithms/`：Round 5 与 Round 5.2 的非生产实验算法。
+- `research/recognition-lab/`：历史实验页面和 API 源码，已从正式 Next.js 路由中移出。

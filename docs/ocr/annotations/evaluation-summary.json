@@ -1,0 +1,259 @@
+{
+  "dataset": {
+    "dataset_id": "schedule-roast-master-round52-synthetic-v1",
+    "samples": 30,
+    "development_samples": 20,
+    "held_out_samples": 10,
+    "reference_course_records": 233,
+    "development_course_records": 157,
+    "held_out_course_records": 76,
+    "layout_counts": {
+      "weekday_columns_period_rows": 25,
+      "weekday_rows_period_columns": 5
+    },
+    "week_label_status_counts": {
+      "negative_or_exception": 16,
+      "explicit": 198,
+      "unspecified": 19
+    },
+    "image_manifest_hashes_verified": "30/30",
+    "result_archive_original_images_match_dataset": "30/30"
+  },
+  "annotation": {
+    "annotator": "ChatGPT GPT-6.2",
+    "method": "visual transcription from the original PNG timetable images; local OCR used only as a reading aid",
+    "model_outputs_used_as_label_source": false,
+    "human_verified": false,
+    "label_type": "assistant-generated visual reference annotations; not human gold-standard labels",
+    "date": "2026-11-29",
+    "notes": [
+      "Weekday is read from the timetable axis.",
+      "Period range is taken from the explicit course text; the printed note states that the course text takes precedence over timetable slot placement.",
+      "Week expressions are preserved verbatim. Expressions containing 上不上/不排等 exception markers are not expanded into a positive week-number set.",
+      "A blank week field means that the image does not explicitly state a week range; no default semester range is inferred.",
+      "Practical-course footnotes outside the timetable grid are excluded from course-record annotations."
+    ]
+  },
+  "event_exact_match": {
+    "definition": "One-to-one exact match on normalized course name, weekday, period_start and period_end. Name normalization uses Unicode NFKC, ignores whitespace/punctuation/underscores, and treats the OCR glyph 体育| as the Roman numeral I in 体育Ⅰ.",
+    "variants": {
+      "B0": {
+        "true_positive": 227,
+        "predicted": 232,
+        "reference": 233,
+        "precision": 0.978448275862069,
+        "recall": 0.9742489270386266,
+        "f1": 0.9763440860215055
+      },
+      "B1": {
+        "true_positive": 225,
+        "predicted": 233,
+        "reference": 233,
+        "precision": 0.9656652360515021,
+        "recall": 0.9656652360515021,
+        "f1": 0.9656652360515021
+      },
+      "B2": {
+        "true_positive": 225,
+        "predicted": 233,
+        "reference": 233,
+        "precision": 0.9656652360515021,
+        "recall": 0.9656652360515021,
+        "f1": 0.9656652360515021
+      }
+    }
+  },
+  "field_accuracy": {
+    "definition": "Field-wise exact agreement over one-to-one assigned course pairs; normalized course-name matching is used.",
+    "variants": {
+      "B0": {
+        "matched_pairs": 232,
+        "normalized_name_exact": 232,
+        "weekday_exact": 230,
+        "period_exact": 229,
+        "all_three_exact": 227
+      },
+      "B1": {
+        "matched_pairs": 233,
+        "normalized_name_exact": 233,
+        "weekday_exact": 231,
+        "period_exact": 227,
+        "all_three_exact": 225
+      },
+      "B2": {
+        "matched_pairs": 233,
+        "normalized_name_exact": 233,
+        "weekday_exact": 231,
+        "period_exact": 227,
+        "all_three_exact": 225
+      }
+    }
+  },
+  "split_metrics": {
+    "dev": {
+      "B0": {
+        "tp": 154,
+        "pred": 156,
+        "gt": 157,
+        "precision": 0.9871794871794872,
+        "recall": 0.9808917197452229,
+        "f1": 0.9840255591054313
+      },
+      "B1": {
+        "tp": 155,
+        "pred": 157,
+        "gt": 157,
+        "precision": 0.9872611464968153,
+        "recall": 0.9872611464968153,
+        "f1": 0.9872611464968153
+      },
+      "B2": {
+        "tp": 155,
+        "pred": 157,
+        "gt": 157,
+        "precision": 0.9872611464968153,
+        "recall": 0.9872611464968153,
+        "f1": 0.9872611464968153
+      }
+    },
+    "holdout": {
+      "B0": {
+        "tp": 73,
+        "pred": 76,
+        "gt": 76,
+        "precision": 0.9605263157894737,
+        "recall": 0.9605263157894737,
+        "f1": 0.9605263157894737
+      },
+      "B1": {
+        "tp": 70,
+        "pred": 76,
+        "gt": 76,
+        "precision": 0.9210526315789473,
+        "recall": 0.9210526315789473,
+        "f1": 0.9210526315789473
+      },
+      "B2": {
+        "tp": 70,
+        "pred": 76,
+        "gt": 76,
+        "precision": 0.9210526315789473,
+        "recall": 0.9210526315789473,
+        "f1": 0.9210526315789473
+      }
+    }
+  },
+  "layout_metrics": {
+    "weekday_columns_period_rows": {
+      "B0": {
+        "tp": 191,
+        "gt": 194,
+        "pred": 193,
+        "recall": 0.9845360824742269,
+        "precision": 0.9896373056994818,
+        "f1": 0.9870801033591732
+      },
+      "B1": {
+        "tp": 192,
+        "gt": 194,
+        "pred": 194,
+        "recall": 0.9896907216494846,
+        "precision": 0.9896907216494846,
+        "f1": 0.9896907216494846
+      },
+      "B2": {
+        "tp": 192,
+        "gt": 194,
+        "pred": 194,
+        "recall": 0.9896907216494846,
+        "precision": 0.9896907216494846,
+        "f1": 0.9896907216494846
+      }
+    },
+    "weekday_rows_period_columns": {
+      "B0": {
+        "tp": 36,
+        "gt": 39,
+        "pred": 39,
+        "recall": 0.9230769230769231,
+        "precision": 0.9230769230769231,
+        "f1": 0.9230769230769231
+      },
+      "B1": {
+        "tp": 33,
+        "gt": 39,
+        "pred": 39,
+        "recall": 0.8461538461538461,
+        "precision": 0.8461538461538461,
+        "f1": 0.8461538461538461
+      },
+      "B2": {
+        "tp": 33,
+        "gt": 39,
+        "pred": 39,
+        "recall": 0.8461538461538461,
+        "precision": 0.8461538461538461,
+        "f1": 0.8461538461538461
+      }
+    }
+  },
+  "week_semantics": {
+    "definition": "Week-set equality for explicit positive expressions; exception-marker preservation for expressions containing 上不上/不排等; and correct null retention when the image does not state weeks. Reported conditionally on exact event matches.",
+    "variants": {
+      "B0": {
+        "event_exact_matched": 227,
+        "week_semantics_exact": 188,
+        "week_accuracy_conditional": 0.8281938325991189,
+        "explicit_total": 192,
+        "explicit_correct": 173,
+        "exception_total": 16,
+        "exception_correct": 0,
+        "unspecified_total": 19,
+        "unspecified_correct": 15
+      },
+      "B1": {
+        "event_exact_matched": 225,
+        "week_semantics_exact": 189,
+        "week_accuracy_conditional": 0.84,
+        "explicit_total": 191,
+        "explicit_correct": 167,
+        "exception_total": 15,
+        "exception_correct": 7,
+        "unspecified_total": 19,
+        "unspecified_correct": 15
+      },
+      "B2": {
+        "event_exact_matched": 225,
+        "week_semantics_exact": 189,
+        "week_accuracy_conditional": 0.84,
+        "explicit_total": 191,
+        "explicit_correct": 167,
+        "exception_total": 15,
+        "exception_correct": 7,
+        "unspecified_total": 19,
+        "unspecified_correct": 15
+      }
+    }
+  },
+  "diagnostics": {
+    "B1": {
+      "repairs": 12,
+      "unresolved": 22,
+      "conflicts": 33
+    },
+    "B2": {
+      "changes": 0,
+      "conflicts": 62,
+      "unmatched": 22,
+      "evidence_cells": 231
+    },
+    "B1_B2_schedule_courses_identical_samples": "30/30"
+  },
+  "limitations": [
+    "The annotations were produced after the original model outputs had already been generated; the held-out split is therefore not a blind prospective evaluation.",
+    "The annotations are assistant-generated and have not been independently verified by a human annotator.",
+    "The dataset is synthetic and small; results should be treated as exploratory engineering evidence, not a generalizable benchmark.",
+    "The exact event metric does not include week semantics; week semantics are evaluated separately.",
+    "The period field follows explicit course text, which can disagree with the visual grid cell position."
+  ]
+}
