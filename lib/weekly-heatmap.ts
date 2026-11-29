@@ -27,6 +27,26 @@ function activeInWeek(course: PlotCourse, week: number) {
   return course.weekNumbers === null || course.weekNumbers.includes(week);
 }
 
+function peakClockConcurrency(courses: PlotCourse[], row: PlotRow) {
+  const events: Array<{ time: number; delta: number }> = [];
+  for (const course of courses) {
+    if (!course.start || !course.end) continue;
+    const start = Math.max(clockMinutes(course.start), row.start);
+    const end = Math.min(clockMinutes(course.end), row.end);
+    if (start >= end) continue;
+    events.push({ time: start, delta: 1 }, { time: end, delta: -1 });
+  }
+  // Half-open intervals: process endings before starts at the same minute.
+  events.sort((a, b) => a.time - b.time || a.delta - b.delta);
+  let active = 0;
+  let peak = 0;
+  for (const event of events) {
+    active += event.delta;
+    peak = Math.max(peak, active);
+  }
+  return peak;
+}
+
 export function buildWeeklyHeatmap(schedule: CanonicalSchedule): WeeklyHeatmap {
   const courses = schedule.courses;
   const periodCourses = courses.filter(
@@ -87,7 +107,12 @@ export function buildWeeklyHeatmap(schedule: CanonicalSchedule): WeeklyHeatmap {
       });
       const peakConcurrent = Math.max(
         0,
-        ...weeks.map(week => matching.filter(course => activeInWeek(course, week)).length)
+        ...weeks.map(week => {
+          const activeThisWeek = matching.filter(course => activeInWeek(course, week));
+          return mode === "time"
+            ? peakClockConcurrency(activeThisWeek, row)
+            : activeThisWeek.length;
+        })
       );
       cells.push({
         day,
