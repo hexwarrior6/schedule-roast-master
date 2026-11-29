@@ -1,77 +1,177 @@
 import type { CanonicalSchedule, Report } from "./schema";
 import { summarizeTimetable } from "./timetable";
-import {qualityOf} from "./quality";
-type Key=Report["reviews"][number]["key"];
-type Metric={score:number|null;fact:string};
-const clamp=(n:number)=>Math.max(0,Math.min(100,Math.round(n)));
-const dayName=(n:number)=>"周"+"一二三四五六日"[n-1];
-const join=(items:number[])=>items.map(n=>"第"+n+"周").join("、");
+import { qualityOf } from "./quality";
 
-/** Deterministic entertainment rubric, not a measure of academic difficulty. */
-export function scoreTimetable(schedule:CanonicalSchedule){
-  const f=summarizeTimetable(schedule);
-  const quality=qualityOf(schedule);
-  const active=f.weekly.filter(w=>w.knownOccurrences>0);
-  const courses=schedule.courses;
-  const dayRows=active.flatMap(w=>w.days.map(d=>({...d,week:w.week}))).filter(d=>d.occurrences>0);
-  const maxPeriods=Math.max(0,...dayRows.map(d=>d.knownOccupiedPeriods));
-  const maxRun=Math.max(0,...dayRows.map(d=>d.longestKnownConsecutivePeriods));
-  const singleRun=Math.max(0,...courses.map(c=>c.periodStart!==null&&c.periodEnd!==null?c.periodEnd-c.periodStart+1:0));
-  const runRows=dayRows.filter(d=>d.longestKnownConsecutivePeriods===maxRun&&maxRun>0);
-  const runSample=runRows[0];
-  const busiest=dayRows.find(d=>d.knownOccupiedPeriods===maxPeriods&&maxPeriods>0);
-  const peak=Math.max(0,...active.map(w=>w.knownOccurrences));
-  const low=active.length?Math.min(...active.map(w=>w.knownOccurrences)):0;
-  const peakWeeks=active.filter(w=>w.knownOccurrences===peak).map(w=>w.week);
-  const weekendWeeks=active.filter(w=>w.days.some(d=>d.day>=6&&d.occurrences>0)).map(w=>w.week);
-  const shownEmpty=schedule.coverage.filter(d=>d.visibility==="shown"&&d.count===0).map(d=>dayName(d.day));
-  const unknownDays=schedule.coverage.filter(d=>d.visibility!=="shown").map(d=>dayName(d.day));
-  const unknownWeeks=f.unknownWeekRecords;
-  const weekendShown=schedule.coverage.filter(d=>d.day>=6).every(d=>d.visibility==="shown");
-  const partial=!f.complete;
-  const scope=partial?"已知记录":"可见课表";
-  const allClock=courses.every(c=>c.start!==null);
-  const early=courses.filter(c=>c.start!==null&&c.start<"09:00").length;
-  const irregular=courses.filter(c=>{const w=c.weekNumbers;return w!==null&&(w.length===1||w.some((n,i)=>i>0&&n!==w[i-1]+1));}).length;
-  const visibleDayCounts=f.visibleDays.filter(d=>d.records>0).map(d=>d.records);
-  const dayMax=active.length?Math.max(...dayRows.map(d=>d.occurrences)):Math.max(...visibleDayCounts);
-  const avg=active.length?dayRows.reduce((n,d)=>n+d.occurrences,0)/dayRows.length:visibleDayCounts.reduce((n,c)=>n+c,0)/visibleDayCounts.length;
-  const distribution=clamp(95-12*Math.max(0,dayMax-avg)-3*Math.max(0,dayMax-3));
-  const weekendRecords=courses.filter(c=>c.day>=6).length;
-  const metrics:Record<Key,Metric>={
-    weeks:{score:unknownWeeks?null:clamp(95-65*irregular/courses.length),fact:unknownWeeks?"有 "+unknownWeeks+" 条排课记录周次未知；已解析记录中有 "+irregular+" 条指定周或不连续周次安排。":"已解析周次的 "+courses.length+" 条记录中，有 "+irregular+" 条指定周或不连续周次安排。"},
-    early:{score:allClock?clamp(100-75*early/courses.length):null,fact:allClock?"可见排课记录中 "+early+" 条在 9 点前开始。":"缺少部分或全部准确钟表时间，无法确定早八；节次编号不能直接换算时刻。"},
-    distribution:{score:distribution,fact:active.length?scope+"中单日最多 "+dayMax+" 条排课记录；不是 "+dayMax+" 节课。":"周次无法展开；仅比较可见排课记录，单日最多 "+dayMax+" 条。"},
-    endurance:{score:maxRun?clamp(100-9*maxRun):singleRun?clamp(100-9*singleRun):null,fact:runSample?"已知最长连续节次编号为 "+maxRun+"（第"+runSample.week+"周"+dayName(runSample.day)+"）；不代表没有课间休息。":singleRun?"最长单条可见记录覆盖 "+singleRun+" 节，无法确认同周连续安排。":"没有足够的明确节次，无法计算连续节次。"},
-    memory:{score:clamp(100-3*f.distinctCourseNames-2*Math.max(0,courses.length-f.distinctCourseNames)),fact:"共 "+f.distinctCourseNames+" 个不同的可见课程名称、"+courses.length+" 条排课记录；分数仅反映记忆安排的复杂度。"},
-    workload:{score:active.length>=2?clamp(100-80*(peak-low)/Math.max(1,peak)):null,fact:active.length>=2?"在已知有课的周次中，排课记录数从 "+low+" 到 "+peak+"；不含未知周次、实践课时与作业量。":"可比较的明确有课周不足，无法判断排课波动。"},
-    social:{score:weekendShown&&active.length?clamp(100-65*weekendWeeks.length/active.length):weekendShown?clamp(100-65*weekendRecords/courses.length):null,fact:(weekendWeeks.length?"已知周末有排课的周次："+join(weekendWeeks)+"。":"没有解析出周末的明确周次记录。")+(shownEmpty.length?"图中可见空白日："+shownEmpty.join("、")+"。":"")+(weekendShown?"":"周末显示不完整，不能断言休息。")},
-    happiness:{score:null,fact:""},
+type Key = Report["reviews"][number]["key"];
+type Metric = { score: number; fact: string };
+const clamp = (value: number) => Math.max(0, Math.min(100, Math.round(value)));
+const dayName = (day: number) => "周" + "一二三四五六日"[day - 1];
+
+/** Entertainment-first rubric: incomplete optional details receive a neutral estimate. */
+export function scoreTimetable(schedule: CanonicalSchedule) {
+  const summary = summarizeTimetable(schedule);
+  const quality = qualityOf(schedule);
+  const courses = schedule.courses;
+  const total = Math.max(1, courses.length);
+  const distinctCourseNames = new Set(courses.map(course => course.name)).size;
+  const weeklyPeakForDay = (day: number) => Math.max(
+    0,
+    ...summary.weekly.map(week => week.days.find(item => item.day === day)?.occurrences ?? 0)
+  );
+  const unknownWeekCountForDay = (day: number) =>
+    courses.filter(course => course.day === day && course.weekNumbers === null).length;
+  const daily = Array.from({ length: 7 }, (_, index) => {
+    const day = index + 1;
+    // Known week ranges are expanded into actual per-week occurrences.
+    // Unknown-week rows remain a separate estimate; do not assume they overlap
+    // with every known course on that weekday.
+    const count = Math.max(weeklyPeakForDay(day), unknownWeekCountForDay(day));
+    return { day, label: dayName(day), count };
+  });
+  const activeDays = daily.filter(day => day.count > 0);
+  const busiest = daily.reduce((best, day) => day.count > best.count ? day : best, daily[0]);
+  const maxDaily = busiest.count;
+  const averageDaily = activeDays.length
+    ? activeDays.reduce((sum, day) => sum + day.count, 0) / activeDays.length
+    : 0;
+
+  // If exact clock time is absent, period 1–2 is treated as the 8 AM block.
+  const earlyCourses = courses.filter(course =>
+    course.start !== null
+      ? course.start < "09:00"
+      : course.periodStart !== null && course.periodStart <= 2
+  );
+  const earlyCount = earlyCourses.length;
+  const irregularCount = courses.filter(course => {
+    const weeks = course.weekNumbers;
+    return weeks !== null && (
+      weeks.length === 1 ||
+      weeks.some((week, index) => index > 0 && week !== weeks[index - 1] + 1)
+    );
+  }).length;
+
+  const activeWeeks = summary.weekly.filter(week => week.knownOccurrences > 0);
+  const peakWeeklyCount = activeWeeks.length ? Math.max(...activeWeeks.map(week => week.knownOccurrences)) : 0;
+  const lightWeeklyCount = activeWeeks.length ? Math.min(...activeWeeks.map(week => week.knownOccurrences)) : 0;
+  const peakWeeks = activeWeeks.filter(week => week.knownOccurrences === peakWeeklyCount).map(week => week.week);
+  const weeklyRuns = activeWeeks.flatMap(week => week.days.map(day => day.longestKnownConsecutivePeriods));
+  const individualRuns = courses.map(course =>
+    course.periodStart !== null && course.periodEnd !== null
+      ? course.periodEnd - course.periodStart + 1
+      : 0
+  );
+  const longestRun = Math.max(0, ...weeklyRuns, ...individualRuns);
+
+  const occupiedByDay = new Map<number, Set<number>>();
+  for (const course of courses) {
+    if (course.periodStart === null || course.periodEnd === null) continue;
+    const periods = occupiedByDay.get(course.day) ?? new Set<number>();
+    for (let period = course.periodStart; period <= course.periodEnd; period++) periods.add(period);
+    occupiedByDay.set(course.day, periods);
+  }
+  const maxPeriods = Math.max(0, ...[...occupiedByDay.values()].map(periods => periods.size));
+  const knownWeekendPeak = Math.max(
+    0,
+    ...summary.weekly.map(week =>
+      week.days.filter(day => day.day >= 6).reduce((sum, day) => sum + day.occurrences, 0)
+    )
+  );
+  const unknownWeekendCount = courses.filter(course => course.day >= 6 && course.weekNumbers === null).length;
+  const weekendCount = Math.max(knownWeekendPeak, unknownWeekendCount);
+  const weekendWeeks = activeWeeks.filter(week => week.days.some(day => day.day >= 6 && day.occurrences > 0)).map(week => week.week);
+
+  const weeksScore = clamp(100 - 60 * irregularCount / total);
+  const earlyScore = clamp(100 - 80 * earlyCount / total);
+  const distributionScore = clamp(100 - 10 * Math.max(0, maxDaily - averageDaily) - 6 * Math.max(0, maxDaily - 2));
+  const enduranceScore = longestRun
+    ? clamp(100 - 10 * longestRun - 4 * Math.max(0, maxDaily - 2))
+    : clamp(92 - 8 * Math.max(0, maxDaily - 2));
+  const memoryScore = clamp(100 - 4 * distinctCourseNames - 2 * Math.max(0, courses.length - distinctCourseNames));
+  const workloadScore = activeWeeks.length >= 2
+    ? clamp(100 - 70 * (peakWeeklyCount - lightWeeklyCount) / Math.max(1, peakWeeklyCount))
+    : clamp(92 - 10 * Math.max(0, maxDaily - 2));
+  const socialScore = clamp(100 - 18 * weekendCount);
+  const happinessScore = clamp((weeksScore + earlyScore + distributionScore + enduranceScore + memoryScore + workloadScore + socialScore) / 7);
+
+  const metrics: Record<Key, Metric> = {
+    weeks: {
+      score: weeksScore,
+      fact: irregularCount
+        ? "有 " + irregularCount + " 条安排玩起了单周、双周或不连续周次，教务系统在偷偷开隐藏关卡。"
+        : "周次安排暂时没整太多花活，至少没有在单双周上搞突然袭击。",
+    },
+    early: {
+      score: earlyScore,
+      fact: earlyCount
+        ? "早起暴击共 " + earlyCount + " 次；没有钟表时间的第 1–2 节也按早八算，闹钟已经收到通知。"
+        : "目前没看到明显的早起暴击，闹钟暂时可以缓刑。",
+    },
+    distribution: {
+      score: distributionScore,
+      fact: maxDaily
+        ? busiest.label + "最挤，有 " + maxDaily + " 条课程安排，建议列为本周主线任务日。"
+        : "排课分布暂时比较佛系，像是给生活留了点喘息空间。",
+    },
+    endurance: {
+      score: enduranceScore,
+      fact: longestRun
+        ? "最长连续节次约 " + longestRun + " 节，耐力条记得提前充电。"
+        : "暂时没看到明显连堂，真正的考验可能是最忙那天的赶场速度。",
+    },
+    memory: {
+      score: memoryScore,
+      fact: "一共 " + distinctCourseNames + " 门不同课程、" + courses.length + " 条排课安排，脑内缓存即将迎来压力测试。",
+    },
+    workload: {
+      score: workloadScore,
+      fact: activeWeeks.length >= 2
+        ? "不同周次的排课量在 " + lightWeeklyCount + " 到 " + peakWeeklyCount + " 条之间，学期节奏像随机播放。"
+        : "最忙的一天有 " + maxDaily + " 条安排，建议给日程表留一点缓冲区。",
+    },
+    social: {
+      score: socialScore,
+      fact: weekendCount
+        ? "周末也出现了 " + weekendCount + " 条课程安排，私人时间需要申请安保。"
+        : "暂时没看到周末课程，先把这块自由时间锁起来。",
+    },
+    happiness: {
+      score: happinessScore,
+      fact: "本学期生存指数 " + happinessScore + " 分，分数越高越能从容苟住。",
+    },
   };
-  if(!quality.sufficient){
-    for(const key of ["distribution","endurance","workload","social"] as const){
-      metrics[key].score=null;
-      metrics[key].fact+=" 周次和时间字段同时可解析的比例不足80%，暂不评分。";
-    }
-  }
-  if(courses.some(c=>c.day>=6&&c.weekNumbers===null)||schedule.unscheduled.length){
-    metrics.social.score=null;
-    metrics.social.fact+=" 仍有未确定的周末或实践安排，暂不评分。";
-  }
-  const values=Object.entries(metrics).filter(([k,m])=>k!=="happiness"&&m.score!==null).map(([,m])=>m.score!);
-  const score=quality.sufficient&&values.length>=3?clamp(values.reduce((a,b)=>a+b,0)/values.length):null;
-  metrics.happiness={score,fact:score===null?(!quality.sufficient?"有效周次和时间字段覆盖不足80%，暂不计算综合分。":"可评分维度不足，暂不计算综合分。"):"综合分来自 "+values.length+" 个可计算维度的平均值，仅作娱乐参考。"};
-  const peakText=peakWeeks.length?"已知排课记录峰值为 "+join(peakWeeks)+"（每周 "+peak+" 条）。":"暂无可展开的明确周次。";
-  const peakPeriodText=busiest?"单日已知最多占用 "+maxPeriods+" 节（第"+busiest.week+"周"+dayName(busiest.day)+"）。":"";
-  const uncertainty=(unknownWeeks?"另有 "+unknownWeeks+" 条记录周次未明。":"")+(schedule.unscheduled.length?"另有 "+schedule.unscheduled.length+" 条未指定星期的实践安排。":"")+(unknownDays.length?"部分日期覆盖不确定："+unknownDays.join("、")+"。":"");
-  const summary="共识别 "+courses.length+" 条排课记录，"+f.distinctCourseNames+" 个不同课程名称。"+(!quality.sufficient?"仅 "+quality.bothKnown+"/"+quality.total+" 条记录同时具备可解析周次和时间，暂停综合评分。":peakText+peakPeriodText)+uncertainty+(partial?" 以上均为已识别部分，不能据此认定完整学期负担。":"");
-  const tags=[maxRun>=6?"连堂挑战":"节次拼图",irregular>0?"周次迷宫":"排课观察",weekendWeeks.length?"周末有课记录":"周末待核对",partial?"信息待核对":"规则趣味评分"];
-  const advice=[
-    ...(unknownWeeks||unknownDays.length||schedule.unscheduled.length?["核对原图中未确定的周次、星期及实践安排，再据此制定计划。"]:[]),
-    ...(!allClock?["确认学校实际的各节次上下课时间，再设置闹钟和出行提醒。"]:[]),
-    ...(runSample?["第"+runSample.week+"周"+dayName(runSample.day)+"的已知连续节次较长，提前安排休息与用餐。"]:[]),
-    ...(weekendWeeks.length?["把 "+join(weekendWeeks)+" 的周末已知课程单独加入日历。"]:[]),
-    "按实际周次设置课程提醒，避免把不同周次的同名课程误当成同时上课。",
-  ].slice(0,4);
-  return {score,metrics,summary,tags,advice,partial,quality,peakWeeks,maxRun,maxPeriods,weekendWeeks,shownEmpty,unknownDays};
+
+  const earlyDays = [...new Set(earlyCourses.map(course => course.day))].sort((a, b) => a - b).map(dayName);
+  const advice = [
+    ...(earlyCount ? ["早八前一晚别开新副本，先把睡眠存档。"] : []),
+    ...(maxDaily ? ["把 " + busiest.label + " 当成本周主线任务日，别再往里面塞支线。"] : []),
+    ...(weekendCount ? ["周末课程提前安排，给自己的私人时间加一道防火墙。"] : []),
+    "空档不是待办事项，给自己留一点合法摸鱼时间。",
+  ].slice(0, 4);
+  const reportSummary = [
+    earlyCount ? "早起暴击 " + earlyCount + " 次，闹钟已经提前进入全职状态。" : "早起暴击暂时不多，闹钟今天先不用加班。",
+    maxDaily ? busiest.label + " 是本学期最挤的一天，建议做好赶场和补血准备。" : "",
+    weekendCount ? "周末也有课程来蹭时间，你的私人生活需要一点安保。" : "周末看起来还有机会留给自己。",
+  ].filter(Boolean).join(" ");
+
+  const shownEmpty = schedule.coverage.filter(day => day.visibility === "shown" && day.count === 0).map(day => dayName(day.day));
+  const unknownDays = schedule.coverage.filter(day => day.visibility !== "shown").map(day => dayName(day.day));
+
+  return {
+    score: happinessScore, metrics, summary: reportSummary,
+    tags: [
+      earlyCount ? "早八追杀令" : "闹钟友好型",
+      longestRun >= 4 ? "连堂耐力赛" : "节次拼图",
+      weekendCount ? "周末也上班" : "周末保护协会",
+      happinessScore < 50 ? "生存挑战" : "尚能苟住",
+    ],
+    advice, partial: !summary.complete, quality, peakWeeks, maxRun: longestRun,
+    maxPeriods, weekendWeeks, shownEmpty, unknownDays,
+    daily,
+    highlights: {
+      courseCount: courses.length, distinctCourseNames, activeDays: activeDays.length,
+      earlyCount, earlyDays, busiestDay: maxDaily ? busiest.label : null,
+      busiestDayCount: maxDaily, weekendCount, irregularCount, longestRun,
+      peakWeeklyCount, lightWeeklyCount,
+    },
+  };
 }

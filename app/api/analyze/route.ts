@@ -206,7 +206,7 @@ export async function POST(request: Request) {
       model: reviewConfig.model,
       messages: [
         { role: "system", content: SCHEDULE_REVIEW },
-        { role: "user", content: JSON.stringify({ facts }) },
+        { role: "user", content: JSON.stringify({ facts: { score: facts.score, summary: facts.summary, metrics: facts.metrics } }) },
       ],
       ...completionLimit(reviewConfig, 6500),
       ...providerOptions(reviewConfig),

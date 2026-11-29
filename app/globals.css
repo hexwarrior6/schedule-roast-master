@@ -171,3 +171,96 @@ th{color:var(--muted);white-space:nowrap}
  .advice{padding:18px;gap:10px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}.spin{animation:none}}
+
+/* Entertainment-first roast report */
+.roast-v2{padding:24px 0 52px;gap:18px}
+.roast-poster{display:grid;gap:18px}
+.roast-cover{position:relative;isolation:isolate;overflow:hidden;padding:30px;border-radius:28px;color:#fff;background:linear-gradient(135deg,#22223d 0%,#303055 55%,#514778 100%);box-shadow:0 22px 60px rgba(38,34,75,.18)}
+.roast-cover:after{content:"";position:absolute;z-index:-1;width:340px;height:340px;border:1px solid rgba(255,255,255,.11);border-radius:50%;right:-110px;top:-170px;box-shadow:0 0 0 32px rgba(255,255,255,.025),0 0 0 72px rgba(255,255,255,.02)}
+.roast-cover-glow{position:absolute;z-index:-1;border-radius:50%;pointer-events:none}
+.roast-cover-glow-a{width:280px;height:280px;right:12%;bottom:-210px;background:rgba(255,105,93,.28);filter:blur(2px)}
+.roast-cover-glow-b{width:180px;height:180px;right:-50px;top:28%;background:rgba(123,164,255,.2);filter:blur(2px)}
+.roast-cover-top,.roast-cover-top>span{display:flex;align-items:center;gap:8px}
+.roast-cover-top{justify-content:space-between;position:relative;font-size:10px;font-weight:800;letter-spacing:1.5px;color:#c7c6df}
+.roast-cover-top svg{color:#ffad83}
+.roast-cover-top b{font-size:10px;letter-spacing:0;color:#ffd9bd;background:rgba(255,255,255,.1);padding:6px 10px;border-radius:99px}
+.roast-cover-main{display:grid;grid-template-columns:minmax(0,1fr) 190px;align-items:center;gap:24px;position:relative;margin:30px 0 24px}
+.roast-cover-copy{min-width:0}
+.roast-eyebrow{font-size:12px;color:#b7b6d3;font-weight:750;letter-spacing:2px}
+.roast-level{display:table;margin-top:12px;padding:5px 11px;border-radius:7px;background:#ffb47f;color:#3c2940;font-size:12px;font-weight:900;transform:rotate(-2deg)}
+.roast-cover-copy h1{font-size:clamp(34px,5vw,58px);font-weight:950;letter-spacing:-.055em;line-height:1.14;margin:15px 0 13px;color:#fff}
+.roast-cover-copy p{max-width:660px;color:#e1def2;font-size:15px;line-height:1.85;overflow-wrap:anywhere}
+.roast-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.roast-tags span{padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:#f2eefa;font-size:11px}
+.roast-score-wrap{display:flex;flex-direction:column;align-items:center;gap:9px}
+.roast-score-orbit{width:164px;height:164px;padding:10px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 36px rgba(255,189,117,.14)}
+.roast-score-orbit>div{width:100%;height:100%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#292946;border:1px solid rgba(255,255,255,.14)}
+.roast-score-orbit strong{font-size:48px;line-height:1;font-weight:950;color:#fff}
+.roast-score-orbit span{font-size:12px;color:#c9c5e2;margin-top:7px}
+.roast-score-wrap small{font-size:10px;color:#c7c4df}
+.roast-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:relative}
+.roast-stats>div{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;padding:14px 16px;border-radius:15px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.11)}
+.roast-stats span{width:100%;font-size:11px;color:#c5c2df}
+.roast-stats strong{font-size:25px;font-weight:900;color:#fff}
+.roast-stats small{font-size:10px;color:#c5c2df}
+.roast-cover-bottom{display:flex;justify-content:space-between;gap:10px;margin-top:18px;padding-top:13px;border-top:1px solid rgba(255,255,255,.14);font-size:10px;color:#aaa8c8}
+.roast-week-card,.roast-notes-section{padding:25px;border-radius:23px;background:#fff;border:1px solid rgba(98,87,150,.1);box-shadow:0 16px 48px rgba(48,39,90,.09)}
+.roast-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.roast-section-heading h2{display:flex;align-items:center;gap:8px;font-size:23px;margin:5px 0 0;color:#24233f}
+.roast-section-heading h2 svg{color:#ff5b4d}
+.roast-section-heading p{font-size:12px;color:#73718b;text-align:right}
+.roast-kicker{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#918cae}
+.roast-week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}
+.roast-week-day{min-width:0;min-height:142px;padding:13px 8px 10px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .2s,box-shadow .2s}
+.roast-week-day:hover{transform:translateY(-4px);box-shadow:0 10px 22px rgba(48,39,90,.1)}
+.roast-week-day>span{font-size:11px;font-weight:850;opacity:.78}
+.roast-week-day strong{font-size:29px;line-height:1.1;font-weight:950}
+.roast-week-day small{font-size:10px;font-weight:750;white-space:nowrap}
+.roast-mood-free{background:#e9f6ee;color:#367a59}
+.roast-mood-light{background:#eaf1ff;color:#4d69a9}
+.roast-mood-busy{background:#fff2dc;color:#a46b27}
+.roast-mood-heavy{background:#ffe6e1;color:#bf5143}
+.roast-day-dots{display:flex;gap:3px;min-height:7px;margin-top:5px}
+.roast-day-dots i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55}
+.roast-sticker{padding:6px 11px;border-radius:7px;background:#fff0d8;color:#9c682b;font-size:11px;font-weight:850;transform:rotate(2deg)}
+.roast-notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.roast-note{position:relative;min-width:0;min-height:148px;padding:17px 18px;border:1px solid rgba(54,46,95,.08);border-radius:17px;background:#f3f0ff;box-shadow:0 8px 22px rgba(48,39,90,.055)}
+.roast-note-1{background:#fff2e8}
+.roast-note-2{background:#eaf5f2}
+.roast-note-3{background:#fff5d9}
+.roast-note-top{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:1.3px;font-weight:900;color:#8c87a8}
+.roast-note h3{font-size:16px;font-weight:900;margin:11px 0 7px;color:#302d4b}
+.roast-note p{font-size:13px;line-height:1.8;color:#5e5a78;overflow-wrap:anywhere}
+.roast-survival-card{display:flex;gap:16px;padding:24px;border-radius:22px;background:linear-gradient(130deg,#ff654f 0%,#e84f63 52%,#bd477a 100%);color:#fff;box-shadow:0 16px 38px rgba(208,75,93,.17)}
+.roast-survival-mark{width:46px;height:46px;display:grid;place-items:center;flex:none;border-radius:14px;background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.22)}
+.roast-survival-content{flex:1;min-width:0}
+.roast-survival-content .roast-kicker{color:#ffe0d9}
+.roast-survival-content h2{font-size:23px;margin:4px 0 12px;color:#fff}
+.roast-survival-content ol{padding-left:20px;color:#fff7f4;font-size:14px;line-height:1.85}
+.roast-survival-content li+li{margin-top:5px}
+.roast-signature{display:flex;justify-content:space-between;gap:10px;padding:0 4px;color:#8b86a4;font-size:10px}
+@media(max-width:760px){
+ .roast-cover{padding:21px;border-radius:22px}
+ .roast-cover-main{grid-template-columns:1fr;gap:18px;margin:23px 0 18px}
+ .roast-score-wrap{flex-direction:row;justify-content:flex-start}
+ .roast-score-orbit{width:112px;height:112px;padding:7px}
+ .roast-score-orbit strong{font-size:34px}
+ .roast-stats{gap:7px}
+ .roast-stats>div{padding:11px 9px;gap:3px}
+ .roast-stats strong{font-size:21px}
+ .roast-cover-bottom{font-size:9px}
+ .roast-week-card,.roast-notes-section{padding:18px;border-radius:18px}
+ .roast-section-heading{align-items:flex-start;flex-direction:column;gap:5px}
+ .roast-section-heading p{text-align:left}
+ .roast-week-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .roast-week-day{min-height:118px}
+ .roast-notes-grid{grid-template-columns:1fr}
+ .roast-note{min-height:0}
+ .roast-survival-card{padding:18px;gap:11px}
+ .roast-signature{font-size:9px}
+}
+@media(max-width:390px){
+ .roast-stats span{font-size:10px}
+ .roast-stats strong{font-size:18px}
+ .roast-week-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

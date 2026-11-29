@@ -1,14 +1,14 @@
 import { z } from "zod";
 
 export const dimensions = [
-  ["weeks", "周次地狱指数"],
-  ["early", "早八地狱指数"],
-  ["distribution", "课程分布合理性"],
-  ["endurance", "连续上课耐力测试"],
-  ["memory", "记忆力挑战赛"],
-  ["workload", "课业负担波动性"],
-  ["social", "社交生活影响"],
-  ["happiness", "总体幸福度预测"],
+  ["weeks", "单双周迷宫"],
+  ["early", "闹钟友好度"],
+  ["distribution", "一周排布美学"],
+  ["endurance", "连堂续航力"],
+  ["memory", "脑内缓存负担"],
+  ["workload", "学期节奏"],
+  ["social", "周末自由度"],
+  ["happiness", "本学期生存指数"],
 ] as const;
 export const dimensionKeys = ["weeks", "early", "distribution", "endurance", "memory", "workload", "social", "happiness"] as const;
 const clock = z.string().regex(/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/).nullable();
@@ -84,7 +84,7 @@ export const reportSchema = z.object({
   courses: z.array(courseSchema).min(1).max(150),
   reviews: z.array(z.object({
     key: z.enum(dimensionKeys),
-    // 统一：分值越高，安排越友好；无法判断时返回 null。
+    // 统一：分值越高，代表课表越友好；这是娱乐性估算。
     score: z.number().int().min(0).max(100).nullable(),
     comment: z.string().min(1).max(400),
   })).length(8).refine(items => new Set(items.map(item => item.key)).size === 8),
