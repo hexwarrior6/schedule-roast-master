@@ -23,5 +23,24 @@ describe("识别与评价分离",()=>{
     expect(b.summary).not.toContain("每天早八");
     expect(b.reviews.every(r=>!r.comment.includes("周四连续7节"))).toBe(true);
   });
+
+  it("保留 AI 生成的具体称号、课表事实、标签和建议",()=>{
+    const tailored={
+      ...review,
+      title:"早八驯兽师",
+      summary:"周一第1节开场，周四连堂副本也在等你。",
+      tags:["早八追杀令","周四连堂","周末保护协会"],
+      reviews:review.reviews.map(item=>item.key==="early"
+        ? {...item,comment:"周一第1节开场，闹钟比你早一步上线。"}
+        : item),
+      advice:["周一早八前一晚先把睡眠存档。","把周四的空档留给吃饭。"],
+    };
+    const result=buildReport(sample,tailored);
+    expect(result.title).toBe("早八驯兽师");
+    expect(result.summary).toBe(tailored.summary);
+    expect(result.tags).toEqual(tailored.tags);
+    expect(result.reviews.find(item=>item.key==="early")?.comment).toBe(tailored.reviews.find(item=>item.key==="early")?.comment);
+    expect(result.advice).toEqual(tailored.advice);
+  });
   it("没有钟表时间或周次时仍提供娱乐性估算",()=>{const r=buildReport(sample,review);expect(r.reviews.find(x=>x.key==="early")?.score).toEqual(expect.any(Number));expect(r.reviews.find(x=>x.key==="weeks")?.score).toEqual(expect.any(Number));expect(r.courses).toHaveLength(16);});
 });
