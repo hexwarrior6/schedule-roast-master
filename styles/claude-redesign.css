@@ -1,0 +1,207 @@
+
+/* ===== 课表毒舌评价师 · 贴纸风 UI =====
+   只改样式，DOM 结构和 class 名保持不变，方便接逻辑。
+   内联 style（转盘 conic-gradient、柱高、进度条宽度）由逻辑写入，这里不要覆盖。
+   tone-red / purple / violet / amber 只是颜色标签：红 / 紫 / 靛蓝 / 橙黄。 */
+.site-report{
+  --ink:#231942; --paper:#fff; --lemon:#ffe14d; --tomato:#ff5d4d; --mint:#55e0a8;
+  --bubble:#ff9bd0; --grape:#a06bff; --sky:#6fd3ff;
+  --line:2.5px solid var(--ink); --pop:4px 4px 0 var(--ink);
+  --display:"ZCOOL KuaiLe","Yuanti SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --body:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+}
+.site-report *{box-sizing:border-box}
+.site-report{-webkit-text-size-adjust:100%}
+.site-report{margin:0;color:var(--ink);font:15px/1.6 var(--body);
+  background:#8fa2ff radial-gradient(rgba(255,255,255,.38) 1.5px,transparent 1.6px) 0 0/22px 22px}
+.site-report a{color:inherit} .site-report button{font:inherit;cursor:pointer}
+.site-report :focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
+.site-report{min-height:100vh;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.site-report .shell{width:min(100% - 24px,720px);margin-inline:auto}
+
+/* 顶栏 */
+.site-report .nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 12px}
+.site-report .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 20px/1.1 var(--display)}
+.site-report .brand>span:last-child{display:flex;flex-direction:column}
+.site-report .brand small{font:700 10.5px/1.3 var(--body);opacity:.7}
+.site-report .brand-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--tomato);
+  color:#fff;border:var(--line);box-shadow:3px 3px 0 var(--ink);transform:rotate(-8deg);flex:none}
+.site-report .github{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:var(--line);border-radius:999px;
+  background:#fff;text-decoration:none;font-weight:800;font-size:13px;box-shadow:3px 3px 0 var(--ink)}
+@media(max-width:480px){.site-report .github span{display:none}.site-report .github{padding:8px}}
+
+/* 按钮 */
+.site-report .report-toolbar{display:flex;justify-content:space-between;gap:10px;margin-bottom:16px}
+.site-report .secondary-button, .site-report .primary-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:11px 16px;border:var(--line);border-radius:14px;font-weight:800;font-size:15px;color:var(--ink);
+  box-shadow:var(--pop);transition:transform .12s,box-shadow .12s}
+.site-report .secondary-button{background:#fff} .site-report .primary-button{background:var(--lemon)}
+.site-report .secondary-button:active, .site-report .primary-button:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+@media(max-width:719px){
+  .site-report .report-toolbar{position:fixed;z-index:20;left:0;right:0;bottom:0;margin:0;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.93);
+    backdrop-filter:blur(10px);border-top:var(--line)}
+  .site-report .report-toolbar button{flex:1}.site-report .report-toolbar .primary-button{flex:1.5}
+}
+
+/* 海报纸 */
+.site-report .roast-poster{display:flex;flex-direction:column;overflow:hidden;background-color:#fff;
+  background-image:linear-gradient(rgba(35,25,66,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(35,25,66,.06) 1px,transparent 1px);
+  background-size:20px 20px;border:var(--line);border-radius:26px;box-shadow:6px 6px 0 var(--ink)}
+.site-report .roast-map-section, .site-report .roast-load-section, .site-report .roast-notes-section{padding:24px 14px 0}
+
+/* 封面：鉴定书 */
+.site-report .roast-cover{position:relative;overflow:hidden;background:var(--ink);color:#fff;padding:18px 16px 16px;border-bottom:var(--line)}
+.site-report .roast-cover>*:not(.roast-cover-glow){position:relative}
+.site-report .roast-cover-glow{position:absolute;border-radius:50%;pointer-events:none}
+.site-report .roast-cover-glow-a{width:190px;height:190px;right:-60px;top:-50px;background:var(--bubble);opacity:.35}
+.site-report .roast-cover-glow-b{width:150px;height:150px;left:-60px;bottom:70px;background:var(--sky);opacity:.28}
+.site-report .roast-cover-top span{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:12px;padding:4px 11px;border:2px solid #fff;border-radius:999px}
+.site-report .roast-cover-main{display:grid;grid-template-columns:1fr auto;gap:12px 14px;align-items:start;margin-top:16px}
+.site-report .roast-cover-copy{display:contents}
+.site-report .roast-eyebrow{grid-column:1;justify-self:start;background:var(--lemon);color:var(--ink);font-weight:800;font-size:12px;padding:4px 10px;border-radius:6px;transform:rotate(-2deg)}
+.site-report .roast-level{grid-column:1;justify-self:start;font:400 22px/1.3 var(--display);background:var(--tomato);color:#fff;border:3px solid #fff;
+  border-radius:12px;padding:1px 14px;transform:rotate(-5deg);box-shadow:3px 3px 0 var(--bubble);animation:slam .5s cubic-bezier(.2,1.5,.4,1) .15s both}
+@keyframes slam{from{transform:rotate(-16deg) scale(2.3);opacity:0}to{transform:rotate(-5deg) scale(1);opacity:1}}
+.site-report .roast-cover h1{grid-column:1;margin:0;font:400 clamp(30px,9vw,46px)/1.12 var(--display);text-shadow:3px 3px 0 var(--grape)}
+.site-report .roast-cover-copy>p{grid-column:1/-1;margin:0;color:#e6e0fb;font-size:14.5px}
+.site-report .roast-tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.site-report .roast-tags span{padding:3px 11px;border:2px solid #fff;border-radius:999px;font-size:12.5px;font-weight:700;transform:rotate(-1.5deg)}
+.site-report .roast-tags span:nth-child(even){transform:rotate(1.5deg)}
+.site-report .roast-tags span:nth-child(3n+1){background:var(--bubble);border-color:var(--bubble);color:var(--ink)}
+.site-report .roast-tags span:nth-child(3n+2){background:var(--mint);border-color:var(--mint);color:var(--ink)}
+.site-report .roast-score-wrap{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.site-report .roast-score-orbit{display:grid;width:106px;height:106px;padding:10px;border-radius:50%;box-shadow:0 0 0 3px #fff,6px 6px 0 3px var(--bubble)}
+.site-report .roast-score-orbit>div{display:grid;place-content:center;width:100%;height:100%;border-radius:50%;background:#fff;color:var(--ink)}
+.site-report .roast-score-orbit strong{font:400 36px/1 var(--display)}
+.site-report .roast-score-orbit span{font-size:11px;font-weight:800}
+.site-report .roast-score-wrap small{max-width:112px;font-size:11px;line-height:1.35;color:#cfc8ee}
+.site-report .roast-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.site-report .roast-stats>div{display:flex;flex-direction:column;padding:9px;background:#fff;color:var(--ink);border:var(--line);border-radius:14px;box-shadow:3px 3px 0 var(--bubble)}
+.site-report .roast-stats>div:nth-child(2){box-shadow:3px 3px 0 var(--mint)} .site-report .roast-stats>div:nth-child(3){box-shadow:3px 3px 0 var(--sky)}
+.site-report .roast-stats>div>span{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;line-height:1.2;opacity:.8}
+.site-report .roast-stats svg{flex:none}
+.site-report .roast-stats strong{margin-top:4px;font:400 28px/1.1 var(--display)}
+.site-report .roast-stats small{font-size:11px;line-height:1.3;opacity:.7}
+.site-report .roast-cover-bottom{display:flex;justify-content:space-between;gap:8px;margin-top:16px;padding-top:12px;border-top:2px dashed rgba(255,255,255,.4);font-size:12.5px;font-weight:700;color:#d9d3f5}
+
+/* 章节标题 */
+.site-report .roast-v3-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.site-report .roast-kicker{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--ink);padding:2px 8px;border-radius:6px;transform:rotate(-1.5deg)}
+.site-report .roast-map-section .roast-kicker{background:var(--grape)} .site-report .roast-load-section .roast-kicker{background:var(--tomato)}
+.site-report .roast-v3-heading h2{display:flex;align-items:center;gap:8px;margin:8px 0 4px;font:400 26px/1.15 var(--display)}
+.site-report .roast-v3-heading h2 svg{flex:none;box-sizing:content-box;width:20px;height:20px;padding:5px;border:2px solid var(--ink);border-radius:10px;background:var(--lemon)}
+.site-report .roast-v3-heading p{margin:0;font-size:13.5px;opacity:.75}
+.site-report .roast-map-stamp, .site-report .roast-sticker{flex:none;display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:800;transform:rotate(6deg)}
+.site-report .roast-map-stamp{background:#fff;color:var(--tomato);border:2px dashed var(--tomato)}
+.site-report .roast-sticker{background:var(--bubble);border:2px solid var(--ink)}
+
+/* 作战地图 */
+.site-report .roast-map-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;font-size:12px;font-weight:700}
+.site-report .legend-dot, .site-report .legend-heat{display:inline-block;margin-right:4px;border:2px solid var(--ink);vertical-align:-1px}
+.site-report .legend-dot{width:10px;height:10px;border-radius:50%;background:var(--grape)}
+.site-report .legend-heat{width:16px;height:10px;border-radius:4px;background:linear-gradient(90deg,var(--mint),var(--lemon),var(--tomato))}
+.site-report .roast-map-grid{display:grid;grid-template-columns:24px repeat(7,minmax(0,1fr));gap:4px;padding:10px;background:#fff;border:var(--line);border-radius:18px;box-shadow:var(--pop)}
+.site-report .roast-map-row{display:contents}
+.site-report .roast-map-corner{display:grid;place-items:end center;font-size:10px;font-weight:800;opacity:.6}
+.site-report .roast-map-day{text-align:center;font-size:13px;font-weight:800;line-height:1.2}
+.site-report .roast-map-day small{display:none}
+.site-report .roast-map-day:nth-child(7), .site-report .roast-map-day:nth-child(8){color:var(--tomato)}
+.site-report .roast-map-row-label{display:grid;place-items:center;font-size:10.5px;font-weight:800;opacity:.55}
+.site-report .roast-map-cell{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;overflow:hidden;border:2px solid var(--ink);border-radius:10px}
+.site-report .heat-0{background:transparent;border:2px dashed rgba(35,25,66,.18)}
+.site-report .heat-1{background:#8ff0c6} .site-report .heat-2{background:var(--lemon)} .site-report .heat-3{background:#ffa94d} .site-report .heat-4{background:var(--tomato)}
+.site-report .roast-map-cell b{position:absolute;right:3px;bottom:1px;font-size:10px;line-height:1.2;font-weight:800}
+.site-report .roast-map-points{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:72%}
+.site-report .roast-map-point{width:10px;height:10px;border:1.5px solid var(--ink);border-radius:50%}
+.site-report .point-0{background:var(--grape)} .site-report .point-1{background:var(--sky)} .site-report .point-2{background:var(--bubble)} .site-report .point-3{background:#fff} .site-report .point-4{background:var(--ink)}
+.site-report .roast-map-scale{display:flex;align-items:center;gap:4px;margin-top:10px;font-size:11.5px;font-weight:700}
+.site-report .roast-map-scale i{width:22px;height:12px;border:2px solid var(--ink);border-radius:4px}
+.site-report .roast-map-scale span:first-child{margin-right:2px} .site-report .roast-map-scale span:last-child{margin-left:2px}
+.site-report .roast-map-footnote{margin:8px 0 0;font-size:11.5px;opacity:.6}
+
+/* 每日火力值 */
+.site-report .roast-load-total{flex:none;padding:8px 12px 6px;text-align:center;font:400 34px/1 var(--display);background:var(--lemon);border:var(--line);border-radius:16px;box-shadow:3px 3px 0 var(--ink);transform:rotate(4deg)}
+.site-report .roast-load-total small{display:block;font:700 11px/1.3 var(--body)}
+.site-report .roast-load-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:14px 8px 10px;background:#fff;border:var(--line);border-radius:18px;box-shadow:var(--pop)}
+.site-report .roast-load-day{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.site-report .roast-load-day>span{font-size:13px;font-weight:800}
+.site-report .roast-load-track{display:flex;align-items:flex-end;width:100%;max-width:34px;height:130px;overflow:hidden;border:var(--line);border-radius:12px;
+  background:repeating-linear-gradient(0deg,transparent 0 24px,rgba(35,25,66,.09) 24px 25px)}
+.site-report .roast-load-track>div{width:100%;min-height:6px;border-top:2.5px solid var(--ink);background:linear-gradient(0deg,var(--mint),var(--lemon) 55%,var(--tomato)) bottom/100% 125px no-repeat}
+.site-report .roast-load-day strong{font:400 22px/1 var(--display)}
+.site-report .roast-load-day small{padding:1px 3px;border-radius:6px;background:rgba(35,25,66,.08);font-size:10.5px;font-weight:700;white-space:nowrap}
+.site-report .roast-load-caption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;margin-top:10px;font-size:12.5px;font-weight:700}
+.site-report .roast-load-caption span{display:inline-flex;align-items:center;gap:5px}
+.site-report .roast-load-caption svg{width:14px;height:14px}
+
+/* 吐槽卡 */
+.site-report .roast-notes-grid{display:grid;gap:16px}
+.site-report .roast-note-v3{--accent:var(--tomato);--tint:#ffd9d4;padding:14px 14px 16px;background:var(--tint);border:var(--line);border-radius:20px;box-shadow:var(--pop)}
+.site-report .roast-note-v3:nth-child(odd){transform:rotate(-.5deg)} .site-report .roast-note-v3:nth-child(even){transform:rotate(.5deg)}
+.site-report .tone-purple{--accent:var(--grape);--tint:#e7dbff} .site-report .tone-violet{--accent:#5b6cff;--tint:#d8ddff} .site-report .tone-amber{--accent:#ff9f1c;--tint:#ffecb0}
+.site-report .roast-note-v3-top{display:flex;align-items:center;gap:8px}
+.site-report .roast-note-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;color:#fff;background:var(--accent);border:2px solid var(--ink);border-radius:12px}
+.site-report .roast-note-icon svg{width:18px;height:18px}
+.site-report .roast-note-number{font-size:12px;font-weight:800;opacity:.65}
+.site-report .roast-note-v3-top b{margin-left:auto;padding:3px 10px;font-size:12px;background:#fff;border:2px solid var(--ink);border-radius:8px;transform:rotate(3deg)}
+.site-report .roast-note-kicker{margin-top:10px;font-size:11px;font-weight:800;opacity:.55}
+.site-report .roast-note-v3 h3{margin:2px 0 6px;font:400 25px/1.15 var(--display)}
+.site-report .roast-note-v3 p{margin:0;font-size:14px}
+.site-report .roast-note-score{margin-top:12px}
+.site-report .roast-note-score>div:first-child{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:800}
+.site-report .roast-note-score strong{font:400 24px/1 var(--display)} .site-report .roast-note-score small{font:700 12px var(--body);opacity:.6}
+.site-report .roast-note-track{height:14px;margin-top:6px;overflow:hidden;background:#fff;border:2px solid var(--ink);border-radius:999px}
+.site-report .roast-note-track i{display:block;height:100%;background:var(--accent);border-right:2px solid var(--ink)}
+
+/* 苟住指南 */
+.site-report .roast-survival-card{position:relative;margin:26px 14px 0;padding:18px 14px 14px;background:var(--lemon);border:var(--line);border-radius:22px;box-shadow:var(--pop)}
+.site-report .roast-survival-mark{position:absolute;top:-20px;right:14px;display:grid;place-items:center;width:46px;height:46px;background:var(--bubble);border:var(--line);border-radius:50%;transform:rotate(12deg)}
+.site-report .roast-survival-content h2{margin:8px 0 12px;font:400 28px/1.1 var(--display)}
+.site-report .roast-survival-content ol{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.site-report .roast-survival-content li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#fff;border:2px solid var(--ink);border-radius:14px;font-size:14px;font-weight:600;line-height:1.5}
+.site-report .roast-survival-content li span{display:grid;place-items:center;flex:none;width:26px;height:26px;color:#fff;background:var(--ink);border-radius:50%;font:400 13px var(--display)}
+.site-report .roast-signature{display:flex;flex-direction:column;align-items:center;gap:2px;margin:24px 14px 0;padding:14px 0 18px;text-align:center;border-top:2.5px dashed rgba(35,25,66,.35);font-size:12px;font-weight:700}
+.site-report .roast-signature span:last-child{font:400 18px var(--display)}
+
+/* 页脚 */
+.site-report .footer{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;padding:22px 0 8px;text-align:center;font-size:12px;font-weight:600}
+.site-report .external-arrow{width:12px;height:12px;vertical-align:-1px}
+
+/* 桌面 */
+@media(min-width:720px){
+  .site-report{padding-bottom:40px}
+  .site-report .roast-map-section, .site-report .roast-load-section, .site-report .roast-notes-section{padding:30px 26px 0}
+  .site-report .roast-cover{padding:24px 26px 20px}
+  .site-report .roast-cover h1{font-size:52px}
+  .site-report .roast-score-orbit{width:132px;height:132px}
+  .site-report .roast-score-orbit strong{font-size:44px}
+  .site-report .roast-notes-grid{grid-template-columns:1fr 1fr}
+  .site-report .roast-survival-card{margin:30px 26px 0;padding:20px}
+  .site-report .roast-map-grid{gap:6px;padding:14px} .site-report .roast-load-track{height:160px}
+}
+@media(prefers-reduced-motion:reduce){.site-report .roast-level{animation:none}}
+
+
+
+/* Integration resets: neutralise the previous application's generic shell rules. */
+.site-report{display:block;-webkit-font-smoothing:auto}
+.site-report .nav{height:auto;border:0}
+.site-report .report{display:block;gap:0;padding:0}
+.site-report .report-toolbar{margin:0 0 16px}
+.site-report .report-toolbar button{min-height:0}
+.site-report .primary-button,.site-report .secondary-button{min-height:0}
+.site-report .compact{min-height:0}
+.site-report .footer{margin-top:0;border:0;align-items:initial;flex-direction:row;color:var(--ink)}
+.site-report .footer a{display:initial;align-items:initial;gap:normal;white-space:normal}
+.site-report .external-arrow{transform:none}
+.site-report .github:hover{color:var(--ink)}
+@media(min-width:481px) and (max-width:760px){.site-report .github span{display:inline}}
+
+/* The weekly map is the only intentionally compacted part of Claude's layout. */
+.site-report .roast-map-grid{grid-auto-rows:16px}
+.site-report .roast-map-cell{height:16px;aspect-ratio:auto}
+@media(min-width:720px){
+  .site-report .roast-map-grid{grid-auto-rows:20px}
+  .site-report .roast-map-cell{height:20px}
+}
